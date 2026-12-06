@@ -2,7 +2,7 @@
 \begin{table}[htbp]\centering\small
 \caption{FTCS just inside and outside $r=1/2$ (top mode and smooth sine datum, $N=99$).}
 \label{tab:ftcs}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}@{}}
+\sbox0{\begin{tabular}{cccccc}
 \toprule
 datum & $r$ & $M$ & measured amplitude & predicted $|G|^M$ & $G$ \\
 \midrule
@@ -17,6 +17,9 @@ sine (smooth) & 0.51 & 100 & 9.509e-01 & 9.509e-01 & +0.9994967 \\
 sine (smooth) & 0.51 & 200 & 9.042e-01 & 9.042e-01 & +0.9994967 \\
 \bottomrule
 \end{tabular}
+}
+\typeout{TABWIDTH tab06_ftcs.tex \the\wd0 of \the\textwidth}
+\ifdim\wd0>\textwidth\resizebox{\textwidth}{!}{\usebox0}\else\usebox0\fi
 
 \par\smallskip\begin{minipage}{\linewidth}\footnotesize At $r=0.51$: $|G_1|=0.9994967$ (smooth datum stays bounded), $|G_N|=1.0394967$ (top mode grows).\end{minipage}
 \end{table}

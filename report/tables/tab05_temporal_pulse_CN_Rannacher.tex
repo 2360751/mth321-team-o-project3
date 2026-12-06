@@ -2,7 +2,7 @@
 \begin{table}[htbp]\centering\small
 \caption{Pulse datum, $N=127$: CN with Rannacher start-up against the oracle.}
 \label{tab:pulser}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}@{}}
+\sbox0{\begin{tabular}{ccccc}
 \toprule
 $M$ & $r$ & $L^2$ & $L^\infty$ & pairwise $L^2$ order \\
 \midrule
@@ -17,6 +17,9 @@ $M$ & $r$ & $L^2$ & $L^\infty$ & pairwise $L^2$ order \\
 1280 & 0.00794 & 1.264e-08 & 1.911e-08 & 2.000 \\
 \bottomrule
 \end{tabular}
+}
+\typeout{TABWIDTH tab05_temporal_pulse_CN_Rannacher.tex \the\wd0 of \the\textwidth}
+\ifdim\wd0>\textwidth\resizebox{\textwidth}{!}{\usebox0}\else\usebox0\fi
 
 \par\smallskip\begin{minipage}{\linewidth}\footnotesize Resolved range $M\geq320$: fitted order $2.0000$; first $M$ from which all later pairwise orders lie within $0.1$ of $2$: $40$.\end{minipage}
 \end{table}

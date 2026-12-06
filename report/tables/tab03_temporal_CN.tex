@@ -2,7 +2,7 @@
 \begin{table}[htbp]\centering\small
 \caption{Temporal refinement for CN, smooth datum, $N=127$, vs the oracle.}
 \label{tab:tcn}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}@{}}
+\sbox0{\begin{tabular}{cccccc}
 \toprule
 $M$ & $\Delta t$ & $r$ & $L^2$ & $L^\infty$ & pairwise $L^2$ order \\
 \midrule
@@ -17,6 +17,9 @@ $M$ & $\Delta t$ & $r$ & $L^2$ & $L^\infty$ & pairwise $L^2$ order \\
 2560 & 3.9063e-05 & 0.64 & 3.221e-09 & 4.556e-09 & 2.000 \\
 \bottomrule
 \end{tabular}
+}
+\typeout{TABWIDTH tab03_temporal_CN.tex \the\wd0 of \the\textwidth}
+\ifdim\wd0>\textwidth\resizebox{\textwidth}{!}{\usebox0}\else\usebox0\fi
 
 \par\smallskip\begin{minipage}{\linewidth}\footnotesize Fitted order $2.0001$ (max log10 residual $2.4e-04$).\end{minipage}
 \end{table}

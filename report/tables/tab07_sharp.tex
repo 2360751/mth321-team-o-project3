@@ -2,7 +2,7 @@
 \begin{table}[htbp]\centering\small
 \caption{Sharp finite-grid FTCS threshold $r_{\max}=1/(2\sin^2(N\pi/(2(N+1))))$, measured by bisection on growth.}
 \label{tab:sharp}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}@{}}
+\sbox0{\begin{tabular}{ccccc}
 \toprule
 $N$ & formula & measured & measured $-$ formula & $r_{\max}-1/2$ \\
 \midrule
@@ -13,6 +13,9 @@ $N$ & formula & measured & measured $-$ formula & $r_{\max}-1/2$ \\
 199 & 0.500030843782 & 0.500030843782 & -1.1e-16 & 3.08e-05 \\
 \bottomrule
 \end{tabular}
+}
+\typeout{TABWIDTH tab07_sharp.tex \the\wd0 of \the\textwidth}
+\ifdim\wd0>\textwidth\resizebox{\textwidth}{!}{\usebox0}\else\usebox0\fi
 
 \par\smallskip\begin{minipage}{\linewidth}\footnotesize Zoom at $N=99$ ($r_{\max}=0.5001234$): $r=0.50010$ gives amplitude $0.8294$ after $2000$ steps (inside the bound); $r=0.50020$ gives amplitude $1.8453$ after $2000$ steps (outside the bound).\end{minipage}
 \end{table}

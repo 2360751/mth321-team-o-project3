@@ -2,7 +2,7 @@
 \begin{table}[htbp]\centering\small
 \caption{Temporal refinement for FTCS, smooth datum, $N=127$, vs the oracle.}
 \label{tab:tftcs}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}@{}}
+\sbox0{\begin{tabular}{cccccc}
 \toprule
 $M$ & $\Delta t$ & $r$ & $L^2$ & $L^\infty$ & pairwise $L^2$ order \\
 \midrule
@@ -13,6 +13,9 @@ $M$ & $\Delta t$ & $r$ & $L^2$ & $L^\infty$ & pairwise $L^2$ order \\
 52432 & 1.9072e-06 & 0.03125 & 2.448e-06 & 3.462e-06 & 1.000 \\
 \bottomrule
 \end{tabular}
+}
+\typeout{TABWIDTH tab03_temporal_FTCS.tex \the\wd0 of \the\textwidth}
+\ifdim\wd0>\textwidth\resizebox{\textwidth}{!}{\usebox0}\else\usebox0\fi
 
 \par\smallskip\begin{minipage}{\linewidth}\footnotesize Fitted order $1.0000$ (max log10 residual $8.9e-06$).\end{minipage}
 \end{table}

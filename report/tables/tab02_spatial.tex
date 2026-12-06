@@ -2,7 +2,7 @@
 \begin{table}[htbp]\centering\small
 \caption{Spatial refinement: oracle $\rho_h(T)$ vs the exact sine solution, $T=0.1$.}
 \label{tab:spatial}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}@{}}
+\sbox0{\begin{tabular}{ccccc}
 \toprule
 $N$ & $h$ & $L^2$ error & $L^\infty$ error & pairwise $L^2$ order \\
 \midrule
@@ -14,6 +14,9 @@ $N$ & $h$ & $L^2$ error & $L^\infty$ error & pairwise $L^2$ order \\
 1023 & 9.76562e-04 & 2.040e-07 & 2.885e-07 & 2.000 \\
 \bottomrule
 \end{tabular}
+}
+\typeout{TABWIDTH tab02_spatial.tex \the\wd0 of \the\textwidth}
+\ifdim\wd0>\textwidth\resizebox{\textwidth}{!}{\usebox0}\else\usebox0\fi
 
 \par\smallskip\begin{minipage}{\linewidth}\footnotesize Fitted orders: $L^2$ $2.0000$ (max log10 residual $1.2e-05$), $L^\infty$ $2.0000$; $N=127$ floor $1.306e-05$.\end{minipage}
 \end{table}

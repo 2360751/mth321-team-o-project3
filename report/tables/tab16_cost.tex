@@ -2,10 +2,9 @@
 \begin{table}[htbp]\centering\small
 \caption{Cost to reach a given $L^2$ error, best of five wall-clock repeats.}
 \label{tab:cost}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.90cm}>{\raggedright\arraybackslash}p{0.90cm}>{\raggedright\arraybackslash}p{0.90cm}>{\raggedright\arraybackslash}p{0.90cm}>{\raggedright\arraybackslash}p{0.90cm}>{\raggedright\arraybackslash}p{0.90cm}>{\raggedright\arraybackslash}p{0.90cm}>{\raggedright\arraybackslash}p{0.90cm}>{\raggedright\arraybackslash}p{0.90cm}>{\raggedright\arraybackslash}p{0.90cm}>{\raggedright\arraybackslash}p{0.90cm}>{\raggedright\arraybackslash}p{0.90cm}@{}}
+\sbox0{\begin{tabular}{cccccccccccc}
 \toprule
-datum & target & scheme & $N$ & $M$ & $r$ & $E$ achieved & $E$ space & $E$ time & wall [s] & steps ratio vs FTCS & wall ratio vs FTCS \\
+datum & target & scheme & $N$ & $M$ & $r$ & $E$ achieved & $E$ space & $E$ time & wall [s] & steps / FTCS & wall / FTCS \\
 \midrule
 sine & 1e-03 & FTCS & 31 & 205 & 0.5 & 4.180e-04 & 2.089e-04 & 6.269e-04 & 0.0028 & -- & -- \\
 sine & 1e-03 & CN & 31 & 7 & 14.6 & 2.222e-04 & 2.089e-04 & 4.311e-04 & 0.0016 & 29.3 & 1.71 \\
@@ -31,6 +30,8 @@ pulse & 1e-05 & R & 2047 & 50 & 4.19e+04 & 3.455e-06 & 4.241e-06 & 4.953e-06 & 0
 \bottomrule
 \end{tabular}
 }
+\typeout{TABWIDTH tab16_cost.tex \the\wd0 of \the\textwidth}
+\ifdim\wd0>\textwidth\resizebox{\textwidth}{!}{\usebox0}\else\usebox0\fi
 
 \par\smallskip\begin{minipage}{\linewidth}\footnotesize CN/Rannacher: $N$ is the first ladder rung with $E_{\rm space}\le$ target$/2$, then $M$ is the smallest value with $E_{\rm time}\le$ target$/2$; the triangle inequality certifies the target. FTCS: $M=\lceil2T/h^2\rceil$ is forced. Wall-clock ratios were not predicted (P9); step ratios were, and FTCS needs more steps at every target.\end{minipage}
 \end{table}

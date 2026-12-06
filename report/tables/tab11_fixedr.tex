@@ -2,7 +2,7 @@
 \begin{table}[htbp]\centering\small
 \caption{Mesh refinement at fixed $r=5$ against the continuous pulse solution, and $\Delta t$ refinement at fixed $h=0.01$ against the oracle.}
 \label{tab:fixedr}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.70cm}@{}}
+\sbox0{\begin{tabular}{ccccc}
 \toprule
 study / $N$ & $h$ or $\Delta t$ & $M$ & $L^2$ error & fitted order \\
 \midrule
@@ -15,6 +15,9 @@ fixed $h$, $r=2.5$ & 2.50000e-04 & 2000 & 5.949e-09 & -- \\
 fixed $h$, $r=1.25$ & 1.25000e-04 & 4000 & 1.487e-09 & -- \\
 \bottomrule
 \end{tabular}
+}
+\typeout{TABWIDTH tab11_fixedr.tex \the\wd0 of \the\textwidth}
+\ifdim\wd0>\textwidth\resizebox{\textwidth}{!}{\usebox0}\else\usebox0\fi
 
 \par\smallskip\begin{minipage}{\linewidth}\footnotesize Against the continuous solution: order $1.008$ (CN) and $1.009$ (Rannacher) -- first order, dominated by the discontinuous datum. Against the oracle at fixed $h$: order $2.000$ -- second order.\end{minipage}
 \end{table}

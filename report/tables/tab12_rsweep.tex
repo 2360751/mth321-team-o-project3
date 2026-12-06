@@ -2,10 +2,9 @@
 \begin{table}[htbp]\centering\small
 \caption{Systematic $r$-sweep on the pulse datum ($N=99$, $T=0.5$): undershoot and errors.}
 \label{tab:rsweep}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.31cm}>{\raggedright\arraybackslash}p{1.31cm}>{\raggedright\arraybackslash}p{1.31cm}>{\raggedright\arraybackslash}p{1.31cm}>{\raggedright\arraybackslash}p{1.31cm}>{\raggedright\arraybackslash}p{1.31cm}>{\raggedright\arraybackslash}p{1.31cm}>{\raggedright\arraybackslash}p{1.31cm}>{\raggedright\arraybackslash}p{1.31cm}@{}}
+\sbox0{\begin{tabular}{ccccccccc}
 \toprule
-$r$ & $M$ & CN min $U^1$ & CN alt. & CN min $U$ (first 20) & step & CN $L^2$ vs oracle & Rann. min $U$ (first 20) & Rann. $L^2$ vs oracle \\
+$r$ & $M$ & CN min $U^1$ & CN alt. & CN min $U$, 20 steps & at step & CN $L^2$ oracle & Ran.\ min $U$, 20 steps & Ran.\ $L^2$ oracle \\
 \midrule
 0.5 & 10000 & 5.10e-38 & 0 & 5.10e-38 & 1 & 2.38e-10 & 9.05e-37 & 9.33e-11 \\
 1 & 5000 & 1.38e-28 & 0 & 1.38e-28 & 1 & 9.52e-10 & 2.01e-27 & 3.73e-10 \\
@@ -22,6 +21,8 @@ $r$ & $M$ & CN min $U^1$ & CN alt. & CN min $U$ (first 20) & step & CN $L^2$ vs 
 \bottomrule
 \end{tabular}
 }
+\typeout{TABWIDTH tab12_rsweep.tex \the\wd0 of \the\textwidth}
+\ifdim\wd0>\textwidth\resizebox{\textwidth}{!}{\usebox0}\else\usebox0\fi
 
-\par\smallskip\begin{minipage}{\linewidth}\footnotesize Bisected thresholds for the pulse becoming negative (below $-10^{-10}$), N = 49/99/199: $N=49$: step 1 $r>53.64$, first 20 steps $r>18.93$; $N=99$: step 1 $r>152.46$, first 20 steps $r>40.05$; $N=199$: step 1 $r>435.96$, first 20 steps $r>91.53$. The Rannacher variants are positive throughout the step-1 sweep.\end{minipage}
+\par\smallskip\begin{minipage}{\linewidth}\footnotesize Bisected thresholds for the pulse becoming negative (below $-10^{-10}$), N = 49/99/199: $N=49$: step 1 $r>53.64$, first 20 steps $r>18.93$; $N=99$: step 1 $r>152.46$, first 20 steps $r>40.05$; $N=199$: step 1 $r>435.96$, first 20 steps $r>91.53$. CN+Rannacher: never negative at step 1 in the sweep; within 20 steps $N=49$: $r>104.9$; $N=99$: $r>413.3$; $N=199$: $r>1657.2$. Positive does not mean accurate: compare the error columns.\end{minipage}
 \end{table}

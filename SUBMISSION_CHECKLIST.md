@@ -9,7 +9,7 @@
 
 - [x] 最终报告 `report/main.pdf`（25 页，含 ICS 与 AI 日志）
 - [x] 报告源码 `report/main.tex` 与自动生成的 `report/tables/*.tex`
-- [x] 幻灯片 `slides/Team O.pdf`（19 页，16:9）
+- [x] 幻灯片 `slides/Team_O.pdf`（19 页，16:9）
 - [x] 代码（`code/`, `experiments/`, `tests/`）+ `requirements.txt` + 根目录 `run_all.py`
 - [x] 七张图 `figures/fig0*.png` + 机器可读结果 `figures/results.json`
 - [x] README、Q&A 准备、逐页提示、三人演讲稿
@@ -50,7 +50,7 @@
 python -m pip install -r requirements.txt
 python code/run_all.py
 cd report && tectonic main.tex       # 或 pdflatex + bibtex + pdflatex x2
-cd ../slides && tectonic Team_O.tex  # 生成 Team_O.pdf；交付副本命名为 "Team O.pdf"
+cd ../slides && tectonic Team_O.tex  # 生成 slides/Team_O.pdf；交付包副本为 deliverables/Team O - Slides.pdf
 python tests/test_smoke.py           # ALL CHECKS PASS
 ```
 

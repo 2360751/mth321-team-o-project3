@@ -42,7 +42,7 @@ pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 # or: tectonic main.tex
 ```
 
-**Slides:** `slides/Team\ O.tex` (Beamer, 16:9) → `slides/Team O.pdf`.
+**Slides:** `slides/Team_O.tex` (Beamer, 16:9) → `slides/Team_O.pdf` (build with `tectonic Team_O.tex`; no spaces in the file names, so the commands above copy and paste cleanly).
 
 ## Repository layout
 

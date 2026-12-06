@@ -32,7 +32,7 @@ it is a draft agreed by the group, not a substitute for their sign-off.
 The contribution statement in Appendix C names concrete artifacts (files and
 tables) for each member.  The requirement is that the statement is supported
 by git history: use `git log --author=...` and the file-level history of
-`code/heat.py`, `experiments/exp0*.py`, `report/main.tex` and `slides/Team O.tex`.
+`code/heat.py`, `experiments/exp0*.py`, `report/main.tex` and `slides/Team_O.tex`.
 If the repository was developed in a single working session, **the group must
 add its own commits with each member's identity before submitting** — the
 current history is authored by Zihan Xu only, and the report says so honestly.

@@ -22,7 +22,7 @@
 3. 主持人点录制（云录制更稳），开场后先等 2 秒再说话。
 4. 只共享幻灯片窗口，不要共享桌面；手机静音。
 5. 第 19 页说完 "Thank you. We are happy to take questions." 停 3 秒再停录制。
-6. 导出 MP4 改名 **Team O.mp4**，与 **Team O.pdf**、报告 PDF 一起上传。
+6. 导出 MP4 改名 **Team O.mp4**，与 `deliverables/Team O - Slides.pdf`、`deliverables/Team O - Final Report.pdf` 一起上传。
 
 **超时删减顺序**（每段独立）：Slide 8 的脉冲预渐近细节（-40s）；Slide 16 成本细节（-40s）；Slide 3 物理背景（-30s）。
 

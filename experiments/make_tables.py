@@ -18,18 +18,31 @@ with open(os.path.join(ROOT, "figures", "results.json")) as fh:
     D = json.load(fh)
 
 
-def write(name, caption, label, header, rows, note=""):
+def write(name, caption, label, header, rows, note="", first_w=None):
     p = os.path.join(TAB, name)
     ncol = len(header)
     # p-columns reserve 2*\tabcolsep each; leave room for them
     landscape = (name == "tab18_registry.tex")
     w = ((23.0 if landscape else 15.6) - 0.4234 * ncol) / ncol
+    # Numeric tables keep every value on one line (centred columns, scaled to
+    # the text width only when they are wider).  Tables whose cells are prose
+    # wrap in ragged-right p-columns instead.  \typeout prints the natural
+    # width to the log so the scale factor can be audited.
+    prose = name in {"tab09_clinic_early.tex", "tab13_positivity.tex", "tab17_falsification.tex",
+                     "tab18_registry.tex", "tab19_predictions.tex", "tab20_smoke.tex"}
+    dense = ncol >= 5 and not prose
     if name == "tab19_predictions.tex":
-        cols = "@{}p{1.1cm}p{10.0cm}p{3.0cm}p{1.5cm}@{}"
+        cols = "@{}p{1.1cm}p{8.5cm}p{3.0cm}p{1.9cm}@{}"
+    elif dense:
+        cols = "c" * ncol
     elif ncol >= 5:
+        if first_w is not None:      # wider leading column for row labels
+            rest = ((23.0 if landscape else 15.6) - 0.4234 * ncol - first_w) / (ncol - 1)
+            ws = [first_w] + [rest] * (ncol - 1)
+        else:
+            ws = [w] * ncol
         cols = "@{}" + "".join(
-            r">{\raggedright\arraybackslash}p{%.2fcm}" % max(w, 0.9)
-            for _ in range(ncol)) + "@{}"
+            r">{\raggedright\arraybackslash}p{%.2fcm}" % max(x, 0.9) for x in ws) + "@{}"
     else:
         cols = "l" * ncol
     body = "\\begin{tabular}{" + cols + "}\n\\toprule\n"
@@ -43,8 +56,9 @@ def write(name, caption, label, header, rows, note=""):
             fh.write("\\begin{landscape}\n")
         fh.write("\\begin{table}[htbp]\\centering\\small\n")
         fh.write("\\caption{" + caption + "}\n\\label{" + label + "}\n")
-        if ncol >= 8:                 # dense numeric tables: scale to one line width
-            fh.write("\\resizebox{\\textwidth}{!}{%\n" + body + "}\n")
+        if dense:
+            fh.write("\\sbox0{%s}\n\\typeout{TABWIDTH %s \\the\\wd0 of \\the\\textwidth}\n"
+                     "\\ifdim\\wd0>\\textwidth\\resizebox{\\textwidth}{!}{\\usebox0}\\else\\usebox0\\fi\n" % (body, name))
         else:
             fh.write(body)
         if note:
@@ -97,9 +111,9 @@ for key, cap, lab in (("temporal_FTCS", "Temporal refinement for FTCS, smooth da
             "--" if p is None else f"{p:.3f}"] for r, p in zip(v["records"], v["pairwise_L2"])],
           note=f"Fitted order ${v['fit_L2']:.4f}$ (max log10 residual ${v['fitresid_L2']:.1e}$).")
 
-write("tab04_contamination.tex", "Why the exact PDE solution is the wrong reference for a temporal-order fit.",
-      "tab:contam", ["scheme", "min $L^2$ vs exact", "at $M$", "$L^2$ vs oracle there", "fit vs exact (all $M$)",
-                     "$L^2$ vs exact at finest $M$", "$L^2$ vs oracle at finest $M$"],
+write("tab04_contamination.tex", "Why the exact PDE solution is the wrong reference for a temporal-order fit ($L^2$ errors; ``fit'' is the order measured against the exact solution).",
+      "tab:contam", ["scheme", "min vs exact", "at $M$", "vs oracle there", "fit, all $M$",
+                     "finest $M$: exact", "finest $M$: oracle"],
       [[esc(k), sci(v["min_L2_vs_exact"]), str(v["M_at_min"]), sci(v["L2_vs_oracle_at_min_M"]),
         f"{v['fit_L2_vs_exact']:.3f}", sci(v["L2_vs_exact_finest"]), sci(v["L2_vs_oracle_finest"])]
        for k, v in e["contamination"].items()],
@@ -130,9 +144,9 @@ write("tab07_sharp.tex", "Sharp finite-grid FTCS threshold $r_{\\max}=1/(2\\sin^
            "; ".join(f"$r={z['r']:.5f}$ gives amplitude ${z['amplitude_ratio']:.4f}$ after ${z['M']}$ steps "
                      f"({'inside' if z['inside_sharp_bound'] else 'outside'} the bound)" for z in e["sharp_zoom_N99"]) + ".")
 write("tab08_cnbound.tex", "CN: the claimed bound tested directly on the pulse datum, $T=0.5$, $N=99$.",
-      "tab:cnbound", ["$r$", "$M$", "max consecutive $\|U^{n+1}\|/\\|U^n\\|$",
-                      "final ratio", "max ratio to $e^{-\\mu_1 t}\\|U^0\\|$", "min $U^1$", "alternations at step 1",
-                      "$L^2$ vs exact at $T$", "$L^2$ vs oracle at $T$"],
+      "tab:cnbound", ["$r$", "$M$", r"max $\|U^{n+1}\|/\|U^n\|$",
+                      "final ratio", r"max vs $e^{-\mu_1 t}\|U^0\|$", "min $U^1$", r"alt.\ step 1",
+                      "$L^2$ exact, $T$", "$L^2$ oracle, $T$"],
       [[f"{r['r']:g}", str(r["M"]), f"{r['max_consecutive_norm_ratio']:.12f}",
         f"{r['final_norm_ratio']:.3e}", f"{r['max_ratio_to_decay_bound']:.3f}",
         sci(r["min_U_step1"], 2), str(r["sign_alternations_step1"]),
@@ -174,14 +188,16 @@ write("tab11_fixedr.tex", "Mesh refinement at fixed $r=5$ against the continuous
            f"Against the oracle at fixed $h$: order ${e['fixed_h_order'][0]:.3f}$ -- second order.")
 sweep = e["rsweep"]
 write("tab12_rsweep.tex", "Systematic $r$-sweep on the pulse datum ($N=99$, $T=0.5$): undershoot and errors.",
-      "tab:rsweep", ["$r$", "$M$", "CN min $U^1$", "CN alt.", "CN min $U$ (first 20)", "step",
-                     "CN $L^2$ vs oracle", "Rann. min $U$ (first 20)", "Rann. $L^2$ vs oracle"],
+      "tab:rsweep", ["$r$", "$M$", "CN min $U^1$", "CN alt.", "CN min $U$, 20 steps", "at step",
+                     "CN $L^2$ oracle", "Ran.\\ min $U$, 20 steps", "Ran.\\ $L^2$ oracle"],
       [[f"{r['r']:g}", str(r["M"]), sci(r["CN_min_step1"], 2), str(r["CN_alternations_step1"]),
         sci(r["CN_min_first20"], 2), str(r["CN_step_of_min_first20"]), sci(r["CN_L2_vs_oracle_T"], 2),
         sci(r["R_min_first20"], 2), sci(r["R_L2_vs_oracle_T"], 2)] for r in sweep],
       note="Bisected thresholds for the pulse becoming negative (below $-10^{-10}$), N = 49/99/199: " +
            "; ".join(f"$N={r['N']}$: step 1 $r>{r['CN_threshold_step1']:.2f}$, first 20 steps $r>{r['CN_threshold_first20']:.2f}$"
-                     for r in e["pulse_thresholds"]) + ". The Rannacher variants are positive throughout the step-1 sweep.")
+                     for r in e["pulse_thresholds"]) + ". CN+Rannacher: never negative at step 1 in the sweep; within 20 steps "
+           + "; ".join(f"$N={r['N']}$: $r>{r['R_threshold_first20']:.1f}$" for r in e["pulse_thresholds"]) +
+           ". Positive does not mean accurate: compare the error columns.")
 
 # ---------------------------------------------------------------- exp05
 e = D["exp05_positivity"]
@@ -195,22 +211,24 @@ write("tab13_positivity.tex", "One-step positivity: closed forms and bisected th
         "; ".join("$N=%s$: %s" % (q["N"], "none" if q["measured"] is None else "%.4g" % q["measured"])
                   for q in e["thresholds"] if q["label"] == row["label"] and q["N"] in (5, 19))]
        for row in e["thresholds"] if row["N"] == 49],
+      first_w=3.6,
       note=f"Half-line identities: $\\rho=r/(1+r+\\sqrt{{1+2r}})$, $g_1=(1-\\rho)^2$, "
            f"$S_{{11}}=2g_1-1$, $S_{{ii}}=2/\\sqrt{{1+2r}}-1$, step datum $U^1_1=1-2\\rho$, "
            f"two BE half steps $w_j=w_1 j\\rho^{{j-1}}$, $w_1=(1-\\rho)^3/(1+\\rho)$, then CN "
            f"$(Sw)_1=w_1[2(1-\\rho)^2/(1-\\rho^2)^2-1]$. "
            f"P11 predicted $3/2$: measured ${e['P11']['measured']:.6f}=1+\\sqrt2$ -- FALSIFIED. "
            f"P10 predicted the cone limit ${cf['cone_limit_spike']:.4f}$: pulse thresholds are far larger -- FALSIFIED.")
-write("tab14_closedcheck.tex", "Closed-form one-step values against dense matrices and the team steppers (spot checks).",
-      "tab:closedcheck", ["$r$", "$S_{11}$ dense / closed / stepper", "$S_{ii}$ dense / closed",
-                          "step $U^1_1$ dense / closed / stepper", "Rannacher$\\to$CN dense / closed / stepper"],
-      [[f"{r['r']:.4g}",
-        f"{r['S11_dense']:+.4e} / {r['S11_closed']:+.4e} / {r['S11_stepper_N99']:+.4e}",
-        f"{r['Sii_dense']:+.4e} / {r['Sii_closed']:+.4e}",
-        f"{r['step_dense']:+.4e} / {r['step_closed']:+.4e} / {r['step_stepper_N99']:+.4e}",
-        f"{r['ran_then_cn_dense']:+.4e} / {r['ran_then_cn_closed']:+.4e} / {r['ran_then_cn_stepper_N99']:+.4e}"]
-       for r in e["closed_vs_measured"]],
-      note="Agreement to round-off: dense matrices ($N=49$), the production steppers ($N=99$), and the closed forms all use the same sign and boundary conventions.")
+write("tab14_closedcheck.tex", "Closed-form one-step values against dense matrices ($N=49$) and the team steppers ($N=99$).",
+      "tab:closedcheck", ["$r$", "quantity", "dense matrix", "closed form", "team stepper"],
+      [[f"{q['r']:.4g}", lab, f"{q[a]:+.6e}", f"{q[b]:+.6e}", "--" if c is None else f"{q[c]:+.6e}"]
+       for q in e["closed_vs_measured"]
+       for lab, a, b, c in (("$S_{11}$: spike $e_1$, node 1", "S11_dense", "S11_closed", "S11_stepper_N99"),
+                           ("$S_{ii}$: interior spike", "Sii_dense", "Sii_closed", None),
+                           ("step datum: $U^1_1$", "step_dense", "step_closed", "step_stepper_N99"),
+                           ("two BE half steps: $w_1$", "w1_dense", "w1_closed", None),
+                           ("Rannacher then CN: node 1", "ran_then_cn_dense", "ran_then_cn_closed",
+                            "ran_then_cn_stepper_N99"))],
+      note="Agreement to round-off: dense matrices ($N=49$), the production steppers ($N=99$), and the closed forms all use the same sign and boundary conventions. The interior spike is covered on the steppers through the bisected threshold in Table~\\ref{tab:positivity}.")
 
 # ---------------------------------------------------------------- exp06
 e = D["exp06_cost"]
@@ -219,7 +237,7 @@ write("tab15_sinefloor.tex", "Spatial error floor along the $N$-ladder, smooth d
       [[str(r["N"]), sci(r["E_space"])] for r in e["sine_spatial_floor"]])
 write("tab16_cost.tex", "Cost to reach a given $L^2$ error, best of five wall-clock repeats.",
       "tab:cost", ["datum", "target", "scheme", "$N$", "$M$", "$r$", "$E$ achieved", "$E$ space", "$E$ time",
-                   "wall [s]", "steps ratio vs FTCS", "wall ratio vs FTCS"],
+                   "wall [s]", "steps / FTCS", "wall / FTCS"],
       [[esc(r["datum"]), f"{r['tol']:.0e}", esc(key), str(r[key]["N"]), str(r[key]["M"]),
         f"{r[key]['r']:.3g}", sci(r[key]["E_combined"]), sci(r[key]["E_space"]), sci(r[key]["E_time"]),
         f"{r[key]['wall_best_s']:.4f}",
@@ -231,8 +249,10 @@ write("tab16_cost.tex", "Cost to reach a given $L^2$ error, best of five wall-cl
 # ---------------------------------------------------------------- exp07
 e = D["exp07_falsification"]
 write("tab17_falsification.tex", "Falsification audit matrix: clean code and four planted defects (local copies only).",
-      "tab:falsification", ["variant"] + [esc(n) for n in e["matrix"]["clean"]],
+      "tab:falsification", ["variant"] + [esc(n).replace("A4 boundary operator", "A4 boundary")
+                                          for n in e["matrix"]["clean"]],
       [[esc(v)] + [e["matrix"][v][n] for n in e["matrix"]["clean"]] for v in e["matrix"]],
+      first_w=2.2,
       note="The clean code passes every audit; each defect is flagged, with a distinct flag pattern (P12 CONFIRMED). "
            "A1: hand-computed $N=1$ factors; A2: modal one-step factors; A3: temporal order; A4: boundary operator on constant data; "
            "A5: final time (bookkeeping and amplitude-inferred time); A6: stability; A7: $u(0.5,0.1)$ reference value.")
@@ -261,7 +281,8 @@ outcomes = [
     ("P1", f"{s2['spatial_fit_L2']:.3f}", "CONFIRMED", "tab:spatial"),
     ("P2", f"FTCS {s2['temporal_FTCS']['fit_L2']:.3f}, CN {s2['temporal_CN']['fit_L2']:.3f}; "
            f"pulse resolved {s2['temporal_pulse_CN']['fit_L2_resolved_M320_1280']:.3f} / "
-           f"{s2['temporal_pulse_CN_Rannacher']['fit_L2_resolved_M320_1280']:.3f}", "CONFIRMED (resolved range)", "tab:tftcs"),
+           f"{s2['temporal_pulse_CN_Rannacher']['fit_L2_resolved_M320_1280']:.3f} (pulse: resolved range)",
+           "CONFIRMED", "tab:tftcs"),
     ("P3", f"$|G_N|={abs(s3['G_top_r051']):.4f}$, $M=200$ amplitude "
            f"{s3['ftcs_inside_outside'][5]['amplitude_ratio']:.1e} vs sine "
            f"{s3['ftcs_inside_outside'][8]['amplitude_ratio']:.3f}", "CONFIRMED", "tab:ftcs"),
@@ -297,7 +318,7 @@ write("tab20_smoke.tex", "Hand-checkable values (the checks that locate sign, in
        ["$N=1$, CN factor", "$12/13=0.9230769$", "0.9230769", "PASS"],
        ["$N=1$, Rannacher first interval", "$(1+4\\Delta t)^{-2}=0.9245562$", "0.9245562", "PASS"],
        ["$N=2$, eigenvalues of $L$", "$-27$, $-9$", "$-27$, $-9$", "PASS"],
-       ["FTCS $e_1$ one step, $r=0.3$", "$(0.4,\,0.3,\,0,\\dots)$", "same", "PASS"],
+       ["FTCS $e_1$ one step, $r=0.3$", r"$(0.4,\,0.3,\,0,\dots)$", "same", "PASS"],
        ["$t_M=M\\Delta t=T$", "$T=0.1$ for $M=7,10,328$", "exact", "PASS"],
        ["$u(0.5,0.1)$, exact sine", "$e^{-0.1\\pi^2}=0.3727078389$", "0.3727078389", "PASS"],
        ["$r_{\\rm sharp}(N)$", "$1/(2\\cos^2(\\pi/(2(N+1))))$", "to $10^{-15}$", "PASS"]],

@@ -2,7 +2,7 @@
 \begin{table}[htbp]\centering\small
 \caption{One-step modal audit on $N=99$: measured amplification factors against the closed forms.}
 \label{tab:modal}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}@{}}
+\sbox0{\begin{tabular}{cccccc}
 \toprule
 scheme / $r$ & $k$ & predicted $G$ & measured & relative error & leak \\
 \midrule
@@ -26,6 +26,9 @@ CN-Rannacher, 5 & 50 & +0.02777778 & +0.02777778 & 1.2e-16 & 2.1e-14 \\
 CN-Rannacher, 5 & 99 & +0.00826817 & +0.00826817 & 4.6e-15 & 4.7e-14 \\
 \bottomrule
 \end{tabular}
+}
+\typeout{TABWIDTH tab01_modal.tex \the\wd0 of \the\textwidth}
+\ifdim\wd0>\textwidth\resizebox{\textwidth}{!}{\usebox0}\else\usebox0\fi
 
 \par\smallskip\begin{minipage}{\linewidth}\footnotesize Worst relative error $2.2e-14$, worst leakage $4.0e-12$; 5, first interval: half step $0.090929$ (predicted $0.090929$), start-up $0.008268$ (predicted $0.008268$), next CN step $-0.818141$.\end{minipage}
 \end{table}

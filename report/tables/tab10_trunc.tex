@@ -2,7 +2,7 @@
 \begin{table}[htbp]\centering\small
 \caption{Measured truncation of the sine series (maximum error on the $N=99$ grid, versus $K=8000$).}
 \label{tab:trunc}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}>{\raggedright\arraybackslash}p{2.18cm}@{}}
+\sbox0{\begin{tabular}{cccccc}
 \toprule
 $t$ & $K=20$ & $K=60$ & $K=200$ & $K=1000$ & $K=4000$ \\
 \midrule
@@ -12,6 +12,9 @@ $t$ & $K=20$ & $K=60$ & $K=200$ & $K=1000$ & $K=4000$ \\
 5.0e-01 & 0 & 0 & 0 & 0 & 0 \\
 \bottomrule
 \end{tabular}
+}
+\typeout{TABWIDTH tab10_trunc.tex \the\wd0 of \the\textwidth}
+\ifdim\wd0>\textwidth\resizebox{\textwidth}{!}{\usebox0}\else\usebox0\fi
 
 \par\smallskip\begin{minipage}{\linewidth}\footnotesize At $\Delta t=5\times10^{-4}$, $K=20$ leaves $6\times10^{-3}$ and $K=60$ reaches $10^{-10}$; $K=4000$ is indistinguishable from $K=8000$. The series is a reference for $t>0$ only.\end{minipage}
 \end{table}
