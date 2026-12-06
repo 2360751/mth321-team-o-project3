@@ -62,22 +62,25 @@ u_t=u_{xx},\quad 0<x<1,\qquad u(0,t)=u(1,t)=0,\qquad u(x,0)=u_0(x).
 \column{0.48\textwidth}
 \textbf{Smooth, compatible:} $u_0=\sin\pi x$
 \[
-u(x,t)=e^{-\pi^2t}\sin\pi x,\qquad u(0.5,0.1)=0.3727078389.
+u(x,t)=e^{-\pi^2t}\sin\pi x,
 \]
+reference value $u(0.5,0.1)=0.3727078389$.
 Used for exact spatial order and hand-checkable values.
 
 \column{0.48\textwidth}
 \textbf{Stress datum:} $u_0=\one_{[1/4,\,1/2]}$
 (discontinuous, zero next to both ends).
 \[
-u(x,t)=\sum_k \frac{2[\cos(k\pi/4)-\cos(k\pi/2)]}{k\pi}
-       e^{-k^2\pi^2t}\sin(k\pi x).
+\begin{gathered}
+b_k=\frac{2[\cos(k\pi/4)-\cos(k\pi/2)]}{k\pi},\\
+u(x,t)=\textstyle\sum_k b_k\,e^{-k^2\pi^2t}\sin(k\pi x).
+\end{gathered}
 \]
 Used for the failure clinic and positivity. $t>0$ only.
 \end{columns}
 
 \bigskip
-Reading: a rod cooling at both ends; the stress datum is a block of heat ---
+\noindent Reading: a rod cooling at both ends; the stress datum is a block of heat ---
 an oscillation there would mean a negative temperature.
 \end{frame}
 
@@ -135,7 +138,7 @@ instability experiment opts in explicitly.
 
 \begin{frame}{The reference hierarchy (the methodological core)}
 \begin{center}
-\begin{tabular}{@{}p{4.2cm}p{4.6cm}p{5.6cm}@{}}
+\begin{tabular}{@{}p{3.3cm}p{4.6cm}p{5.0cm}@{}}
 \toprule
 Claim & Reference & Why \\
 \midrule
@@ -175,7 +178,7 @@ produces a converging-looking method.
 
 \begin{frame}{Audit 2: separated refinements}
 \begin{center}
-\includegraphics[width=0.93\textwidth]{fig02_separated.png}
+\includegraphics[width=0.86\textwidth]{fig02_separated.png}
 \end{center}
 \begin{itemize}
 \item space: oracle vs exact --- fitted order $2.00002$; floor at $N=127$
@@ -189,7 +192,7 @@ produces a converging-looking method.
 \begin{frame}{The contamination trap}
 At $N=127$, fitting against the \emph{exact} solution gives:
 \begin{center}
-\begin{tabular}{@{}p{3.0cm}p{4.4cm}p{3.0cm}p{3.8cm}@{}}
+\begin{tabular}{@{}llll@{}}
 \toprule
 scheme & min $L^2$ vs exact & at $M$ & $L^2$ vs oracle there \\
 \midrule
@@ -209,7 +212,7 @@ Fits against the exact solution: $0.23$ and $0.12$, not $1$ and $2$.
 
 \begin{frame}{Audit 3: FTCS stability, tested to failure}
 \begin{center}
-\includegraphics[width=0.92\textwidth]{fig03_stability.png}
+\includegraphics[width=0.80\textwidth]{fig03_stability.png}
 \end{center}
 \begin{itemize}
 \item $r=0.51$, top mode: measured amplitude after 200 steps
@@ -226,9 +229,11 @@ Fits against the exact solution: $0.23$ and $0.12$, not $1$ and $2$.
 \begin{frame}{CN: what the bound does and does not say}
 Claim tested directly: $\norm{U^{n+1}}_{h,2}\le\norm{U^n}_{h,2}$.
 \begin{center}
-\begin{tabular}{@{}p{2.0cm}p{3.0cm}p{3.4cm}p{4.8cm}@{}}
+\begin{tabular}{@{}llll@{}}
 \toprule
-$r$ & max consecutive ratio & max ratio to $e^{-\mu_1t}\|U^0\|$ & $L^2$ vs oracle at $T=0.5$ \\
+$r$ & $\max\dfrac{\|U^{n+1}\|_{h,2}}{\|U^n\|_{h,2}}$ &
+$\max\dfrac{\|U^n\|_{h,2}}{e^{-\mu_1t_n}\|U^0\|_{h,2}}$ &
+$L^2$ error vs oracle at $T=0.5$ \\
 \midrule
 0.5 & 0.999507 & 1.000 & $2.4\times10^{-10}$ \\
 5   & 0.995078 & 1.000 & $2.4\times10^{-8}$ \\
@@ -276,7 +281,7 @@ The error at this $\Delta t$ is entirely spatial.
 $S=2A^{-1}-I$, $A=I-\tfrac r2T$; $\rho+\rho^{-1}=2(1+r)/r$,
 $g_1=(1-\rho)^2$.
 \begin{center}
-\begin{tabular}{@{}p{5.4cm}p{3.0cm}p{4.8cm}@{}}
+\begin{tabular}{@{}p{5.4cm}p{3.0cm}p{4.6cm}@{}}
 \toprule
 datum / start & zero of min image & closed form \\
 \midrule
