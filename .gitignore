@@ -18,3 +18,4 @@ venv/
 *.toc
 *.vrb
 build/
+.audit/

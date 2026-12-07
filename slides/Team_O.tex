@@ -1,10 +1,13 @@
 % Team O -- Project 3 presentation slides (Beamer, 16:9)
+% Main talk: frames 1--13 = title + 12 content slides = exactly 10:00.
+% Frames 14--19 are Q&A/backup and are not part of the 10:00 talk.
 \documentclass[aspectratio=169,11pt]{beamer}
 \usetheme{default}
 \usecolortheme{seahorse}
 \usepackage{amsmath,amssymb,bm}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{tikz}
 \graphicspath{{../figures/}}
 \usetikzlibrary{arrows.meta,positioning}
@@ -15,10 +18,12 @@
 \setbeamerfont{frametitle}{series=\bfseries}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}[frame number]
+\setbeamersize{text margin left=6mm,text margin right=6mm}
 
 \newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
 \newcommand{\rhoH}{\rho_h}
 \newcommand{\one}{\mathbf{1}}
+\newcommand{\takeaway}[1]{\textcolor{xjtluBlue}{\textbf{Takeaway:}} #1}
 
 \title{Explicit vs Implicit Time Stepping for the Heat Equation}
 \subtitle{Project 3 --- Direction 1 \quad Stability, Positivity and Cost}
@@ -28,358 +33,514 @@
 
 \begin{document}
 
+% MAIN 01 | Zihan Xu | 0:00--0:25
 \begin{frame}
 \titlepage
 \end{frame}
 
-\begin{frame}{Roadmap: four claims, four tests}
+% MAIN 02 | Zihan Xu | 0:25--1:00
+\begin{frame}{Four claims need four tests that can fail}
 \textbf{Question:} for $u_t=u_{xx}$ with zero Dirichlet data, when is an
-explicit step cheaper, and when does an implicit step fail to be
-\emph{faithful} (even though it is stable)?
+explicit step cheaper, and when is an unconditionally stable implicit step
+still unfaithful?
 
-\bigskip
+\medskip
 \begin{enumerate}
-\item \textbf{Stability.} FTCS has a sharp mesh limit $r_{\max}$;
-      CN has none in the energy norm.
-\item \textbf{Accuracy.} Orders $1$ and $2$ only against the \emph{right}
-      reference (semidiscrete oracle).
-\item \textbf{Faithfulness.} CN oscillates on a discontinuous datum;
-      the Rannacher start-up suppresses it by $\times99$.
-\item \textbf{Positivity.} One-step limits are data dependent; two of our
-      predictions were wrong and we show them.
+\item \textbf{Stability:} excite the mode predicted to grow, not only a sine.
+\item \textbf{Accuracy:} separate spatial and temporal errors with the right
+      reference.
+\item \textbf{Fidelity:} measure high-mode sign alternation and $\min U$;
+      bounded oscillation is not instability.
+\item \textbf{Cost:} compare achieved error against cost at matched targets.
 \end{enumerate}
 
-\bigskip
-\textbf{One-line answer:} CN needs $29$--$611\times$ fewer steps, but the
-reference, the datum and the diagnostic must be chosen together.
+\medskip
+\begin{block}{Headline}
+CN needs $\mathbf{21}$--$\mathbf{611\times}$ fewer steps than FTCS over our
+matched targets. Rannacher suppresses the early top mode by $98.95\times$,
+but neither stability nor start-up guarantees positivity.
+\end{block}
+\takeaway{The scheme, reference, datum and diagnostic must be chosen together.}
 \end{frame}
 
-\begin{frame}{The problem and two data}
+% MAIN 03 | Zihan Xu | 1:00--1:45
+\begin{frame}{The pulse turns a stable calculation into a fidelity test}
 \[
 u_t=u_{xx},\quad 0<x<1,\qquad u(0,t)=u(1,t)=0,\qquad u(x,0)=u_0(x).
 \]
-\begin{columns}
+All PDE variables are nondimensional; seconds are used only for wall-clock.
+
+\small
+\begin{columns}[T]
 \column{0.48\textwidth}
-\textbf{Smooth, compatible:} $u_0=\sin\pi x$
+\textbf{Smooth, compatible datum:} $u_0=\sin\pi x$
 \[
-u(x,t)=e^{-\pi^2t}\sin\pi x,
+u(x,t)=e^{-\pi^2t}\sin\pi x
 \]
-reference value $u(0.5,0.1)=0.3727078389$.
-Used for exact spatial order and hand-checkable values.
+\[
+u(0.5,0.1)=0.3727078389.
+\]
+This exact grid mode isolates spatial accuracy and gives hand-checkable
+reference values.
 
 \column{0.48\textwidth}
 \textbf{Stress datum:} $u_0=\one_{[1/4,\,1/2]}$
-(discontinuous, zero next to both ends).
 \[
 \begin{gathered}
-b_k=\frac{2[\cos(k\pi/4)-\cos(k\pi/2)]}{k\pi},\\
-u(x,t)=\textstyle\sum_k b_k\,e^{-k^2\pi^2t}\sin(k\pi x).
+u(x,t)=\sum_{k\ge1}b_k e^{-k^2\pi^2t}\sin(k\pi x),\\
+b_k=\frac{2[\cos(k\pi/4)-\cos(k\pi/2)]}{k\pi}.
 \end{gathered}
 \]
-Used for the failure clinic and positivity. $t>0$ only.
+The series is a reference for $t>0$. Discontinuity excites high modes, so
+sign and shape become observable fidelity diagnostics.
 \end{columns}
 
 \bigskip
-\noindent Reading: a rod cooling at both ends; the stress datum is a block of heat ---
-an oscillation there would mean a negative temperature.
+\takeaway{A smooth run can look stable while the stress datum exposes a
+bounded but physically unacceptable oscillation.}
 \end{frame}
 
-\begin{frame}{One convention, two schemes}
-$N$ interior nodes $x_j=j/(N+1)$; Dirichlet nodes are \emph{not} unknowns.
-$L=T/h^2$ is negative semidefinite and $u_t=Lu$.
+% MAIN 04 | Zihan Xu | 1:45--2:40
+\begin{frame}{One grid supports two schemes---and one start-up}
+\small
+$N$ interior nodes, $h=1/(N+1)$, $L=T/h^2$ symmetric negative semidefinite;
+Dirichlet nodes are not unknowns and $\Delta t=T/M$ exactly.
 
-\bigskip
-\begin{columns}
+\begin{columns}[T]
 \column{0.48\textwidth}
-\textbf{FTCS (explicit)}
+\textbf{FTCS:} $U^{n+1}=U^n+rTU^n$, $r=\Delta t/h^2$
 \[
-U^{n+1}_j=U^n_j+r\,\delta_{xx}U^n_j,\quad r=\Delta t/h^2
+G_{\rm F}=1-4r\sin^2(\theta/2).
 \]
-\[
-G_{\rm FTCS}=1-4r\sin^2(\theta/2)
-\]
-Stable iff $r\le\tfrac12$ (sharp: $r_{\max}(N)$).
+Uniform condition $r\le1/2$; the sharp finite-grid limit is slightly larger.
+The production guard rejects unsafe $r$ unless a labelled instability run
+opts in.
 
 \column{0.48\textwidth}
-\textbf{Crank--Nicolson (implicit)}
+\textbf{Crank--Nicolson:}
 \[
-(I-\tfrac{\Delta t}{2}L)U^{n+1}=(I+\tfrac{\Delta t}{2}L)U^n
+\left(I-\frac{\Delta t}{2}L\right)U^{n+1}
+=\left(I+\frac{\Delta t}{2}L\right)U^n
 \]
 \[
-G_{\rm CN}=\frac{1-2r\sin^2(\theta/2)}{1+2r\sin^2(\theta/2)}
+G_{\rm C}=\frac{1-2r\sin^2(\theta/2)}{1+2r\sin^2(\theta/2)}.
 \]
-$|G|\le1$ for all $r$, but $G\to-1$ at high modes.
+$|G_{\rm C}|\le1$ for this operator, but high modes tend to $-1$.
+One sparse LU is reused.
 \end{columns}
 
-\bigskip
-$\Delta t=T/M$ exactly: $M$ full steps, no shortened last step.
+\medskip
+\textbf{Rannacher start-up:} two backward-Euler half steps,
+$AU^{1/2}=U^0$, $AU^1=U^{1/2}$ with the same
+$A=I-(\Delta t/2)L$, then CN. At $N=99,r=5$, the top mode gains
+$0.00826817$ over the first interval versus $-0.818141$ for one CN step.
+
+\smallskip
+\takeaway{CN removes the stability restriction, not the stiff-mode sign
+alternation; Rannacher changes the start-up, not the CN order.}
 \end{frame}
 
-\begin{frame}{Rannacher start-up: one factorisation, three solves}
-Two backward-Euler half steps on $[0,\Delta t]$, then CN:
-\[
-A U^{1/2}=U^0,\qquad A U^{1}=U^{1/2},\qquad
-A=I-\tfrac{\Delta t}{2}L.
-\]
-The half steps use the \emph{same} matrix $A$ as CN: still one sparse LU.
-
-\bigskip
-On the highest mode at $r=5$, $N=99$:
-\[
-G_{\rm start}=\bigl(1+2r\sin^2(\theta_{\max}/2)\bigr)^{-2}=0.00826817,
-\qquad G_{\rm CN}(\theta_{\max})=-0.818141.
-\]
-The start-up changes the first interval, not the second-order rate.
-
-\bigskip
-\textbf{Guard:} FTCS rejects $r>r_{\max}(N)$ unless a labelled
-instability experiment opts in explicitly.
-\end{frame}
-
-\begin{frame}{The reference hierarchy (the methodological core)}
+% MAIN 05 | Zihan Xu | 2:40--3:30
+\begin{frame}{The reference hierarchy prevents false order claims}
 \begin{center}
-\begin{tabular}{@{}p{3.3cm}p{4.6cm}p{5.0cm}@{}}
+\small
+\begin{tabular}{@{}p{2.8cm}p{4.4cm}p{6.0cm}@{}}
 \toprule
-Claim & Reference & Why \\
+Claim & Reference & What it isolates \\
 \midrule
-spatial order & exact sine solution & isolates $h$-error of $L$ \\
-temporal order & semidiscrete oracle $\rho_h(t)$ & isolates $\Delta t$-error \\
-pulse (combined) & sine series, $K=4000$ & no closed form at $t=0$ \\
-stability & closed-form $G$, norm history & can be contradicted \\
-positivity & step-matrix / Green function & one-step limits are exact \\
+Spatial order & exact sine solution & error of the discrete operator $L$ \\
+Temporal order & same-grid semidiscrete oracle $\rhoH(t)$ & pure $\Delta t$ error \\
+Pulse combined error & sine series, $K=4000$, $t>0$ & space + time against the PDE \\
+Stability & closed-form $G$ and norm history & growth that can contradict the claim \\
+Positivity & half-line limits + finite-grid matrices & datum/grid dependence, not a universal bound \\
 \bottomrule
 \end{tabular}
 \end{center}
-\bigskip
-The oracle uses the \emph{same grid eigenbasis}:
+
 \[
-\rho_h(t)=\sum_k a_k e^{-\mu_k t}v_k,\quad
+\rhoH(t)=\sum_{k=1}^{N}a_k e^{-\mu_k t}v_k,\qquad
 \mu_k=\frac{4}{h^2}\sin^2\frac{\theta_k}{2}.
 \]
-It is the exact solution of the semi-discrete problem, so any difference is
-purely temporal.
+The oracle solves $U'=LU$ exactly on the \emph{same} grid. Half-line
+positivity formulas are asymptotic references, never exact identities for
+every finite grid.
+
+\smallskip
+\takeaway{An order without a stated reference is not a result.}
 \end{frame}
 
-\begin{frame}{Audit 1: do the schemes multiply modes correctly?}
+% MAIN 06 | Beixue Liang | 3:30--4:25
+\begin{frame}{Same-grid references recover temporal orders 1 and 2}
+\begin{center}
+\includegraphics[width=0.85\textwidth]{fig02_separated.png}
+\end{center}
+\vspace{-2pt}
+\small
+Space: oracle versus exact sine gives $2.00002$; the $N=127$ spatial floor is
+$1.3057\times10^{-5}$. Time at fixed $N=127,T=0.1$: FTCS $1.00004$, CN
+$2.00012$. On the pulse, the common resolved interval $320\le M\le1280$
+gives $2.000$ for CN and Rannacher; coarse CN steps are pre-asymptotic.
+
+\smallskip
+\textbf{Contamination warning:} at CN $M=40$, the exact-PDE error is only
+$1.39\times10^{-7}$ while the oracle error is $1.32\times10^{-5}$: opposite
+errors cancel. Exact-PDE fits give misleading slopes $0.23$ (FTCS) and
+$0.12$ (CN).
+
+\smallskip
+\takeaway{The figure matters because separated refinement exposes the order;
+a diagonal or exact-PDE fit can manufacture cancellation.}
+\end{frame}
+
+% MAIN 07 | Beixue Liang | 4:25--5:25
+\begin{frame}{The top mode exposes FTCS growth; CN norms do not increase}
+\begin{center}
+\includegraphics[width=0.875\textwidth]{fig03_stability.png}
+\end{center}
+\vspace{-2pt}
+\small
+At $N=99,r=0.51$, the top mode has $G_N=-1.039497$ and grows
+\textbf{from the first step}; after 200 steps its amplitude is
+$2.32\times10^3$. Smooth sine amplitude is only $0.904$. The measured sharp
+threshold is $r_{\max}(99)=0.500123390351$.
+
+For CN at $r=0.5,5,50$, consecutive norm ratios stay below one. The stronger
+exponential comparison is exceeded by $1.529$ at $r=50$, so we do not claim
+it. \textbf{Step 53} refers only to the first growth of the unstable FTCS
+\emph{pulse norm history}, not to the top-mode probe.
+
+\smallskip
+\takeaway{Stability is a statement about a specified norm and operator; the
+diagnostic must excite the failure mode.}
+\end{frame}
+
+% MAIN 08 | Beixue Liang | 5:25--6:25
+\begin{frame}{Rannacher suppresses the top-mode peak by $98.95\times$}
+\begin{center}
+\includegraphics[width=0.86\textwidth,trim=0 235 0 0,clip]{fig04_clinic.png}
+\end{center}
+\vspace{-2pt}
+\small
+Pulse, $N=99,r=5$: CN has $P^{n+1}/P^n=-0.818141$; Rannacher gives
+$0.00826817$ over the first interval. Peak $|P^n|$ falls from $0.124358$ to
+$0.00125677$. The residual stays below $1.52\times10^{-7}$ from step 46
+through 60: measured suppression, not algebraic elimination.
+
+\smallskip
+All pulse tables use $r=\Delta t/h^2$; accuracy runs use $\Delta t=T/M$
+exactly (the nominal $r=3$ check ends at $T=0.5$).
+
+\smallskip
+\takeaway{Norm stability alone misses sign alternation, lost positivity and
+reference-dependent convergence.}
+\end{frame}
+
+% MAIN 09 | Beixue Liang | 6:25--7:00
+\begin{frame}{Suppression is not elimination---and not a positivity guarantee}
+\small
+\begin{columns}[T]
+\column{0.49\textwidth}
+\textbf{Late accuracy at $T=0.5$, $N=99$, $r=5$}
+\begin{center}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& vs series & vs oracle \\
+\midrule
+CN & $8.7566\times10^{-5}$ & $2.3797\times10^{-8}$ \\
+Rannacher & $8.7581\times10^{-5}$ & $9.3290\times10^{-9}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The late error is predominantly spatial. Fixed-$r$ refinement against the
+continuous series gives first order ($1.008$ CN, $1.009$ Rannacher); fixed-$h$
+time refinement against the oracle gives second order.
+
+\column{0.49\textwidth}
+\textbf{Early positivity on the pulse, $N=99$}
+
+At $r=500$, Rannacher has
+\[
+\min U^1=+4.084\times10^{-3}
+\]
+\[
+\min_{1\le n\le20}U^n=-6.207\times10^{-5}.
+\]
+Its measured 20-step negativity threshold is $r\approx413.303$ on this grid.
+Thus a positive first step does not imply positivity over the next 20 steps,
+and Rannacher is \textbf{not} always positivity preserving.
+\end{columns}
+
+\smallskip
+\takeaway{Report the time window, tolerance and datum with every fidelity
+claim. Yumo Li now quantifies positivity, matched cost and audit limits.}
+\end{frame}
+
+% MAIN 10 | Yumo Li | 7:00--7:55
+\begin{frame}{Positivity limits depend on the datum, grid and start-up}
+\small
+\begin{columns}[T]
+\column{0.47\textwidth}
+\textbf{Half-line asymptotic one-step limits}
+\begin{center}
+\scriptsize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}c@{}}
+\toprule
+Datum / start & zero of minimum image \\
+\midrule
+CN, boundary spike $e_1$ & $4-2\sqrt2=1.171573$ \\
+CN, interior spike & $3/2$ \\
+CN, incompatible step & $4$ \\
+CN half step, spike & $8-4\sqrt2=2.343146$ \\
+Two BE half steps then CN & $1+\sqrt2=2.414214$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+BE half steps alone are elementwise positive because $A^{-1}\ge0$.
+Finite-grid matrices are measured separately; the half-line formulas are not
+finite-grid exactness claims.
+
+\column{0.47\textwidth}
+\textbf{Measured pulse thresholds on $N=99$}
+\begin{center}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& first step & within 20 steps \\
+\midrule
+CN & $r\approx152.456$ & $r\approx40.049$ \\
+Rannacher & none in sweep & $r\approx413.303$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+P10 predicted the pulse threshold would equal $1.171573$; P11 predicted the
+post-start-up spike limit $3/2$. Both were marked uncertain and both were
+falsified. The wide pulse is not the worst-case boundary spike, and its
+threshold grows with $N$.
+\end{columns}
+
+\smallskip
+\takeaway{A worst-case half-line limit cannot be quoted as a universal
+threshold for a particular finite-grid pulse.}
+\end{frame}
+
+% MAIN 11 | Yumo Li | 7:55--9:00
+\begin{frame}{At matched error, CN cuts step count by $21$--$611\times$}
+\begin{center}
+\includegraphics[width=0.73\textwidth]{fig06_cost.png}
+\end{center}
+\vspace{-3pt}
+{\scriptsize
+\textbf{Smooth $10^{-6}$:} FTCS $N=767,M=117\,965,0.645$s; CN same $N$,
+$M=206,0.0042$s.\par
+\textbf{Pulse $10^{-5}$:} FTCS $N=1535,M=2\,359\,296,16.367$s; CN
+$N=2047,M=3859,0.193$s; Rannacher $N=2047,M=50,0.0024$s.\par}
+\smallskip
+\small
+The tight-pulse FTCS/Rannacher ratios are $47\,186\times$ in steps and
+$6880\times$ in solve-only time: \textbf{local measurements, not asymptotic
+laws}. Timing is the median of five solve-only runs; setup, LU, references,
+I/O and plotting are excluded. Both panels use $x={}$cost and $y={}$achieved
+mesh-scaled $L^2$ error. The declared search does not prove a global minimum
+$M$.
+
+\smallskip
+\takeaway{Efficiency means achieved accuracy per unit of measured work.}
+\end{frame}
+
+% MAIN 12 | Yumo Li | 9:00--9:30
+\begin{frame}{Distinct audit patterns catch all four planted defects}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{center}
+\includegraphics[width=\textwidth]{fig07_falsification.png}
+\end{center}
+\small Clean: 7/7 passes. Flags: D1 sign 6; D2 order 4; D3 boundary 6;
+D4 final time 2. Each pattern is distinct.
+
+\column{0.43\textwidth}
+\small
+\textbf{D3 is a consistent operator defect:} the same modified $L_c$ enters
+both $I-\Delta tL_c/2$ and $I+\Delta tL_c/2$. It gives constant-data boundary
+row $0$ (not $-1$), temporal order $0.000$, and inferred time $0.0680273$.
+
+\medskip
+\textbf{D4 is a final-time defect:} $t_M=0.099$ versus $T=0.1$; CN reference
+error is $3.7\times10^{-3}$. The FTCS run is stopped by the stability guard
+and recorded as a \textbf{rejection}, never converted into a fabricated
+numerical error.
+\end{columns}
+
+\bigskip
+\takeaway{The audits matter because each reported claim has an observable
+failure signature.}
+\end{frame}
+
+% MAIN 13 | Yumo Li | 9:30--10:00
+\begin{frame}{Match the claim to its evidence---then test the next limit}
+\small
+\textbf{Core limitations.} One-dimensional, constant-coefficient, source-free
+heat flow with homogeneous Dirichlet data and two initial data; one-step and
+half-line positivity analysis with grid-dependent pulse thresholds; residual
+oscillation reported only through a declared window/tolerance; local
+solve-only timings with Python overhead. At $r=50$, only CN norm non-increase
+is supported, not the stronger exponential estimate.
+
+\medskip
+\textbf{Next decisive experiment.} Use a dense grid ladder and finite-domain
+image-series predictions for pulse and interior-spike positivity thresholds.
+Agreement with a quantified finite-grid correction would explain the measured
+grid dependence; a persistent discrepancy would falsify the half-line
+interpretation. Variable coefficients or nonlinear sources come only after
+this test.
+
+\medskip
+\begin{block}{Conclusion}
+FTCS is cheap per step but stability-limited; CN buys matched accuracy with
+far fewer steps but can alternate stiff modes; Rannacher suppresses that early
+transient without guaranteeing positivity. A numerical experiment tests a
+claim only when its reference, diagnostic and failure mode agree.
+\end{block}
+\centering
+Thank you. We are happy to take questions.
+\end{frame}
+
+\appendix
+
+% Q&A 14 | 3:00 Q&A, not included in the 10:00 talk
+\begin{frame}{Q\&A: four answers for the three-minute exchange}
+\small
+\begin{center}
+\begin{tabular}{@{}p{5.4cm}p{8.2cm}@{}}
+\toprule
+Likely question & Concise answer \\
+\midrule
+Why use the semidiscrete oracle? & It solves the same-grid $U'=LU$ exactly,
+so spatial error cannot contaminate a temporal order. \\
+How can stable CN oscillate? & $|G|\le1$ bounds the norm; $G<0$ alternates
+high modes. This is bounded oscillation, not instability. \\
+Does Rannacher guarantee positivity? & No. At $r=500,N=99$, its first-step
+minimum is $+4.084\times10^{-3}$, but its 20-step minimum is
+$-6.207\times10^{-5}$; the measured 20-step threshold is $r\approx413$. \\
+What is the main limitation and next test? & Half-line/one-step positivity and
+grid-dependent thresholds. Next compare a dense grid ladder with finite-domain
+image-series predictions. \\
+\bottomrule
+\end{tabular}
+\end{center}
+\bigskip
+\centering
+Backup follows: modal audit, contamination, protocols, positivity derivation,
+and detailed defect diagnostics.
+\end{frame}
+
+% BACKUP B1 = frame 15
+\begin{frame}{Backup B1 --- Modal identities precede every convergence claim}
 $N=99$, one step, modes $k=1,50,99$:
 \begin{itemize}
-\item worst relative error against $G_{\rm FTCS}$ / $G_{\rm CN}$:
-      $2.2\times10^{-14}$; leakage into other modes $4.0\times10^{-12}$;
-\item Rannacher first interval $0.0082681713$; the next CN step
-      $-0.818141$, close to but not equal to the $\theta\to\pi$ limit
-      $-9/11$;
-\item hand checks on $N=1$: FTCS $0.92$, CN $12/13$,
-      Rannacher $(1+4\Delta t)^{-2}$.
+\item Worst relative error against $G_{\rm FTCS}$ / $G_{\rm CN}$:
+      $2.0\times10^{-14}$; worst leakage into other modes:
+      $4.0\times10^{-12}$.
+\item Rannacher first interval at $r=5$: $0.0082681713$; next CN step:
+      $-0.818141$, close to but not equal to the $\theta\to\pi$ limit $-9/11$.
+\item Hand checks on $N=1$: FTCS $0.92$, CN $12/13$, Rannacher
+      $(1+4\Delta t)^{-2}$.
 \end{itemize}
 \bigskip
-\textbf{If this failed, no later claim would survive} --- a sign flip still
-produces a converging-looking method.
+\takeaway{A sign flip can still look convergent; these identities catch it
+before any refinement study.}
 \end{frame}
 
-\begin{frame}{Audit 2: separated refinements}
-\begin{center}
-\includegraphics[width=0.86\textwidth]{fig02_separated.png}
-\end{center}
-\begin{itemize}
-\item space: oracle vs exact --- fitted order $2.00002$; floor at $N=127$
-      is $1.31\times10^{-5}$;
-\item time at $N=127$ vs oracle: FTCS $1.00004$, CN $2.00012$;
-\item pulse: resolved range $M\ge320$ (CN) / $M\ge40$ (Rannacher), both
-      fit $2.000$; coarse $M$ is pre-asymptotic (orders $0.57,\dots,9.18$).
-\end{itemize}
-\end{frame}
-
-\begin{frame}{The contamination trap}
-At $N=127$, fitting against the \emph{exact} solution gives:
+% BACKUP B2 = frame 16
+\begin{frame}{Backup B2 --- Exact-PDE minima can be error cancellation}
+At $N=127$, fitting against the exact PDE solution gives:
 \begin{center}
 \begin{tabular}{@{}llll@{}}
 \toprule
-scheme & min $L^2$ vs exact & at $M$ & $L^2$ vs oracle there \\
+Scheme & minimum $L^2$ vs exact & at $M$ & $L^2$ vs oracle there \\
 \midrule
-FTCS & $3.27\times10^{-6}$ & 13108 & $9.79\times10^{-6}$ \\
-CN   & $1.39\times10^{-7}$ & 40    & $1.32\times10^{-5}$ \\
+FTCS & $3.27\times10^{-6}$ & 13\,108 & $9.79\times10^{-6}$ \\
+CN   & $1.39\times10^{-7}$ & 40 & $1.32\times10^{-5}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-\bigskip
-Both minima are \emph{cancellation} between spatial and temporal errors of
-opposite sign --- smaller than the $1.31\times10^{-5}$ spatial floor.
-Fits against the exact solution: $0.23$ and $0.12$, not $1$ and $2$.
+The $N=127$ spatial floor is $1.3057\times10^{-5}$. Both smaller minima are
+cancellation between spatial and temporal errors of opposite sign, not
+accuracy below the spatial resolution. Fits against the exact PDE solution
+return $0.23$ and $0.12$, rather than temporal orders $1$ and $2$.
 
 \bigskip
-\textbf{Rule:} an order without a stated reference is not a result.
+\takeaway{Use the exact PDE solution for spatial error and the same-grid
+oracle for temporal error.}
 \end{frame}
 
-\begin{frame}{Audit 3: FTCS stability, tested to failure}
-\begin{center}
-\includegraphics[width=0.80\textwidth]{fig03_stability.png}
-\end{center}
+% BACKUP B3 = frame 17
+\begin{frame}{Backup B3 --- Reference and final-time audits close loopholes}
 \begin{itemize}
-\item $r=0.51$, top mode: measured amplitude after 200 steps
-      $2.32\times10^3 = |G_N|^{200}$;
-\item same $r$, smooth sine datum: amplitude $0.904$ --- a stable-looking
-      run that does \emph{not} disprove the restriction;
-\item sharp threshold measured on $N=9,\dots,199$ agrees with
-      $1/(2\cos^2(\pi/(2(N+1))))$ to $1.1\times10^{-16}$;
-\item on $N=99$: $r=0.50010$ decays ($0.829$ in 2000 steps),
-      $r=0.5002$ grows ($1.845$).
+\item Pulse series truncation at $t=\Delta t=5\times10^{-4}$: $K=20$ leaves
+      $6.15\times10^{-3}$; $K=60$ leaves $1.28\times10^{-10}$ against
+      $K=8000$. Production uses $K=4000$, only for $t>0$.
+\item All accuracy runs use $\Delta t=T/M$ and $M$ full steps. The nominal
+      $r=3$ pulse accuracy run has $M=1667$,
+      $\Delta t=0.5/1667=2.999400\times10^{-4}$, and ends at exactly $T=0.5$;
+      its stored final $r=\Delta t/h^2=2.999400$.
+\item Early pulse sweeps fix $r$, set $\Delta t=rh^2$, and run exactly 20
+      steps even when that extends beyond $T=0.5$. Early positivity and
+      final-time accuracy are different protocols.
+\item The pure top-mode FTCS probe at $r=0.51$ grows from step 1. Step 53 is
+      solely the first increase in the pulse's aggregate $L^2$ norm history.
 \end{itemize}
-\end{frame}
-
-\begin{frame}{CN: what the bound does and does not say}
-Claim tested directly: $\norm{U^{n+1}}_{h,2}\le\norm{U^n}_{h,2}$.
-\begin{center}
-\begin{tabular}{@{}llll@{}}
-\toprule
-$r$ & $\max\dfrac{\|U^{n+1}\|_{h,2}}{\|U^n\|_{h,2}}$ &
-$\max\dfrac{\|U^n\|_{h,2}}{e^{-\mu_1t_n}\|U^0\|_{h,2}}$ &
-$L^2$ error vs oracle at $T=0.5$ \\
-\midrule
-0.5 & 0.999507 & 1.000 & $2.4\times10^{-10}$ \\
-5   & 0.995078 & 1.000 & $2.4\times10^{-8}$ \\
-50  & 0.972943 & \alert{1.529} & $5.1\times10^{-3}$ \\
-\bottomrule
-\end{tabular}
-\end{center}
 \bigskip
-Non-increase holds at every tested $r$. The stronger exponential bound is
-\emph{exceeded} by $1.53\times$ at $r=50$: we report it, and claim only
-what the evidence supports. The same audit on FTCS $r=0.51$ first grows at
-step 53 --- the test can fail.
+\takeaway{Every number carries its protocol; an early sweep must not be
+silently identified with a fixed-final-time accuracy run.}
 \end{frame}
 
-\begin{frame}{CN failure clinic: bounded oscillation}
-Pulse datum, $N=99$, $r=5$; $P^n$ = signed projection on the highest mode.
+% BACKUP B4 = frame 18
+\begin{frame}{Backup B4 --- Half-line limits explain, but do not replace, grids}
 \begin{center}
-\includegraphics[width=0.58\textwidth]{fig04_clinic.png}
+\includegraphics[width=0.55\textwidth]{fig05_positivity.png}
 \end{center}
-Plain CN: $P^{n+1}/P^n=-0.818141$ while the mode is visible.
-Rannacher: peak $|P^n|$ for $n\ge1$ falls from $0.1244$ to $0.00126$ ---
-ratio $0.010106$, reduction $\times98.95$.
-\end{frame}
+\vspace{-2pt}
+\scriptsize
+$S=2A^{-1}-I$, $A=I-\tfrac r2T$, and on the half-line
+$(A^{-1})_{j1}=(1-\rho)^2\rho^{j-1}$ with
+$\rho+\rho^{-1}=2(1+r)/r$. Hence $S_{11}=2(1-\rho)^2-1$, whose zero is
+$r=4-2\sqrt2$. After two BE half steps,
+$w=A^{-2}e_1$ has $w_j=w_1j\rho^{j-1}$; the Dirichlet image changes the naive
+geometric tail and gives the next-CN limit $1+\sqrt2$, not $3/2$.
 
-\begin{frame}{What Rannacher does \emph{not} change}
-At $T=0.5$, $r=5$:
-\[
-\text{vs series: }8.757\times10^{-5}\text{ (CN)},\quad
-\text{vs oracle: }2.380\times10^{-8}\text{ (CN)}.
-\]
-The error at this $\Delta t$ is entirely spatial.
-\begin{itemize}
-\item Against the continuous pulse solution both schemes are \emph{first}
-      order ($1.008$ / $1.009$): the discontinuous datum dominates.
-\item At fixed $h=0.01$, refining $\Delta t$ against the oracle gives
-      order $2.000$ for both.
-\item Series truncation measured: $K=20$ leaves $6.2\times10^{-3}$ at
-      $\Delta t$; $K=60$ leaves $1.3\times10^{-10}$; $K=4000$ converged.
-\item Residual oscillation is reported above a stated tolerance
-      ($|P^n|<1.5\times10^{-7}$ from step 46), not claimed gone.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Positivity: closed forms from the Green function}
-$S=2A^{-1}-I$, $A=I-\tfrac r2T$; $\rho+\rho^{-1}=2(1+r)/r$,
-$g_1=(1-\rho)^2$.
-\begin{center}
-\begin{tabular}{@{}p{5.4cm}p{3.0cm}p{4.6cm}@{}}
-\toprule
-datum / start & zero of min image & closed form \\
-\midrule
-spike $e_1$, CN & 1.171573 & $4-2\sqrt2$ \\
-interior spike, CN & 1.500000 & $3/2$ \\
-incompatible step, CN & 4.000000 & $4$ \\
-CN half step & 2.343146 & $8-4\sqrt2$ \\
-two BE half steps then CN & \alert{2.414214} & $1+\sqrt2$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-BE half steps alone are positive for all $r$ ($A^{-1}$ is an M-matrix
-inverse). Finite-grid correction $O(\rho^{2(N+1)})$: measured threshold
-at $N=19$ already matches the closed form to $10^{-15}$.
-\end{frame}
-
-\begin{frame}{Two predictions falsified (they were marked uncertain)}
-\begin{columns}
-\column{0.49\textwidth}
-\textbf{P10:} pulse threshold = cone limit?
 \smallskip
-Measured on $N=99$: first negative at step 1 for $r>152.5$; within
-20 steps for $r>40.0$ --- far above $1.1716$.
-The cone limit is worst-case over \emph{all} non-negative data; a wide
-pulse is far from the worst case. Threshold grows with $N$.
-
-\column{0.49\textwidth}
-\textbf{P11:} Rannacher raises spike limit to $3/2$?
-\smallskip
-Measured: $1+\sqrt2=2.4142$. After two BE half steps
-$w=A^{-2}e_1$ has $w_j=w_1 j\rho^{j-1}$ (Dirichlet image matters!), and
-$(Sw)_1=w_1[2(1-\rho)^2/(1-\rho^2)^2-1]$.
-
-\end{columns}
-\bigskip
-Both stay falsified in the report and in the pre-computation record:
-a wrong prediction is data, not an embarrassment.
+\takeaway{The closed forms are half-line asymptotic limits. Dense matrices
+and production steppers agree on the same finite grid; finite-grid versus
+half-line differences are reported separately.}
 \end{frame}
 
-\begin{frame}{Cost to reach a target accuracy}
+% BACKUP B5 = frame 19
+\begin{frame}{Backup B5 --- Each planted defect has a measured signature}
+\small
 \begin{center}
-\includegraphics[width=0.92\textwidth]{fig06_cost.png}
-\end{center}
-Construction: $N$ from spatial floor $\le$ target$/2$, minimal $M$ from
-temporal budget $\le$ target$/2$ (triangle inequality certifies the
-combined error). FTCS: $M=\lceil2T/h^2\rceil$ forced.
-\begin{itemize}
-\item smooth $10^{-6}$: FTCS $M=117\,965$, $1.45$s; CN $M=206$, $0.010$s;
-\item pulse $10^{-5}$: FTCS $M=2\,359\,296$, $40$s; CN $M=3859$, $0.49$s.
-\end{itemize}
-Step ratios $29$--$611$ were predicted; wall-clock was not.
-\end{frame}
-
-\begin{frame}{Can the audits be wrong? Four planted defects}
-\begin{center}
-\includegraphics[width=0.92\textwidth]{fig07_falsification.png}
-\end{center}
-D1 sign flip (6 audits flag), D2 CN replaced by BE (4), D3 zero-gradient
-closure at $x=1$ (5), D4 drifted final time (2). The clean code passes all
-seven audits; every defect has a \emph{distinct} flag pattern.
-\end{frame}
-
-\begin{frame}{Limitations and conclusion}
-\begin{itemize}
-\item At $r=50$ the norm exceeds $e^{-\mu_1t}\|U^0\|$ by $1.53$; only
-      non-increase is claimed at large $\Delta t$.
-\item Positivity limits are one-step results; pulse thresholds are measured
-      on three grids, no asymptotic formula is claimed.
-\item Rannacher residual oscillation is quantified above a tolerance;
-      no decay rate is proved.
-\item Timings are from one machine, best of five, with Python overhead.
-\end{itemize}
-\bigskip
-\textbf{Takeaway:} a numerical experiment tests a claim only when the
-reference, the diagnostic and the failure mode are chosen together.
-Every number here is reproduced by \texttt{python code/run\_all.py}.
-\end{frame}
-
-\begin{frame}{Q\&A cheat sheet (for the oral viva)}
-\begin{center}
-\begin{tabular}{@{}p{6.2cm}p{7.0cm}@{}}
+\begin{tabular}{@{}p{2.1cm}p{1.1cm}p{9.8cm}@{}}
 \toprule
-Likely question & Short answer \\
+Defect & Flags & Diagnostic evidence \\
 \midrule
-Why $r\le1/2$ and not $<1/2$? & $|G|\le1$ at equality; the sharp finite-grid
-limit is slightly larger. \\
-Why is CN "stable" but oscillatory? & $|G|\le1$ bounds the norm; $G<0$
-alternates the sign of high modes. \\
-Why use the oracle? & It removes spatial error, so the fitted slope is a
-temporal order. \\
-Why is the pulse threshold not $4-2\sqrt2$? & Worst-case over all data;
-the pulse is smooth on the diffusion length scale. \\
-What did you get wrong? & P10 and P11; both recorded, both falsified. \\
+D1 sign flip & 6 & Top-mode amplitude $3.639\times10^{23}$ after 50 steps;
+modal, order, boundary, hand and reference audits also flag. \\
+D2 CN $\to$ BE & 4 & Temporal order $0.978$ instead of $2$; CN reference
+error $9.4\times10^{-4}$. \\
+D3 zero-gradient closure & 6 & Both CN left and right operators use the same
+modified $L_c$; boundary row $0$, order $0.000$, inferred time $0.0680273$. \\
+D4 final-time drift & 2 & $t_M=0.099$, inferred time $0.0990072$; CN
+reference error $3.7\times10^{-3}$. FTCS guard outcome: rejected, not an error. \\
 \bottomrule
 \end{tabular}
 \end{center}
 \bigskip
-\textbf{Viva rule:} no AI assistance --- each member explains their own part.
+Clean code passes all seven audits: hand factors, modal factors, temporal
+order, boundary operator, final time, stability and reference value.
+
+\bigskip
+\takeaway{The point is not the flag count; it is the visible observation that
+would catch each implementation mistake.}
 \end{frame}
 
 \end{document}

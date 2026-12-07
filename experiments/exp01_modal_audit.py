@@ -119,7 +119,7 @@ ax[0].axhline(1, color="0.4", lw=0.7, ls=":")
 ax[0].set_xlabel(r"grid mode angle $\theta$")
 ax[0].set_ylabel(r"one-step factor $G(\theta)$")
 ax[0].set_title(r"(a) closed forms (lines) vs measured (markers: $k=1,50,99$)")
-ax[0].legend(loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=6.5)
+ax[0].legend(loc="upper left", fontsize=6.5)
 labels = [f"{r['scheme']}\nr={r['r']:g}, k={r['k']}" for r in rows]
 vals = [max(r["rel_err"], 1e-17) for r in rows]
 cols = [c[0] if r["scheme"] == "FTCS" else c[2] if r["scheme"] == "CN" else c[3] for r in rows]

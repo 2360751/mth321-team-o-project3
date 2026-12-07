@@ -19,7 +19,7 @@ Output: figures/fig02_separated.png, results.json['exp02_separated'].
 """
 import numpy as np
 
-from common import fit_order, merge_results, pairwise, registry, savefig, style, colors
+from common import fit_order, fit_standard_error, merge_results, pairwise, registry, savefig, style, colors
 import heat
 
 T = 0.1
@@ -45,6 +45,7 @@ def summarise(recs, fit_from=0):
         sub = recs[fit_from:]
         p, resid = fit_order([r_["dt"] for r_ in sub], [r_[key] for r_ in sub])
         out[f"fit_{key}"] = p
+        out[f"fitse_{key}"] = fit_standard_error([r_["dt"] for r_ in sub], [r_[key] for r_ in sub])
         out[f"fitresid_{key}"] = resid
         out[f"pairwise_{key}"] = pairwise([r_[key] for r_ in recs])
     return out
@@ -65,6 +66,7 @@ for N in Ns:
 for key in ("L2", "Linf"):
     p, resid = fit_order([r_["h"] for r_ in spatial], [r_[key] for r_ in spatial])
     out[f"spatial_fit_{key}"] = p
+    out[f"spatial_fitse_{key}"] = fit_standard_error([r_["h"] for r_ in spatial], [r_[key] for r_ in spatial])
     out[f"spatial_fitresid_{key}"] = resid
     out[f"spatial_pairwise_{key}"] = pairwise([r_[key] for r_ in spatial])
     print(f"  fitted {key} order over 6 levels: {p:.4f}")
@@ -116,6 +118,8 @@ for name, s in (("CN", cnp), ("CN-Rannacher", ranp)):
     recs = s["records"]
     pf, resid = fit_order([r_["dt"] for r_ in recs[5:]], [r_["L2"] for r_ in recs[5:]])
     s["fit_L2_resolved_M320_1280"] = pf
+    s["fitse_L2_resolved_M320_1280"] = fit_standard_error(
+        [r_["dt"] for r_ in recs[5:]], [r_["L2"] for r_ in recs[5:]])
     print(f"  {name}: L2 " + " ".join(f"{r_['L2']:.3e}" for r_ in recs))
     print(f"    r: " + " ".join(f"{r_['r']:.1f}" for r_ in recs))
     print(f"    pairwise L2: " + " ".join(f"{p:.3f}" for p in s["pairwise_L2"][1:]))
@@ -156,9 +160,9 @@ ax[0].loglog(hs, [r_["L2"] for r_ in spatial], "o-", color=c[0], ms=4, lw=1.1,
 ax[0].loglog(hs, [r_["Linf"] for r_ in spatial], "s--", color=c[1], ms=4, lw=1.1,
              label=rf"$L^\infty$ (fit {out['spatial_fit_Linf']:.3f})")
 ax[0].loglog(hs, 0.8 * hs ** 2, ":", color="0.35", lw=1.0, label=r"$O(h^2)$")
-ax[0].set_xlabel(r"$h$")
-ax[0].set_ylabel(r"error at $T = 0.1$")
-ax[0].set_title("(a) spatial study: no time stepping")
+ax[0].set_xlabel(r"mesh size $h$ [1]")
+ax[0].set_ylabel(r"error at $T=0.1$ [1]")
+ax[0].set_title(f"(a) spatial order $={out['spatial_fit_L2']:.2f}\\pm{out['spatial_fitse_L2']:.1e}$")
 ax[0].legend(loc="upper left")
 ax[0].set_ylim(1e-8, 1e-2)
 
@@ -177,10 +181,10 @@ ax[1].text(4e-3, 4.5e-6, r"$O(\Delta t^2)$", fontsize=7.5, color="0.3")
 d1 = np.array([1e-4, 1e-3])
 ax[1].loglog(d1, 0.5 * d1, ":", color="0.35", lw=1.0)
 ax[1].text(1.2e-4, 8e-5, r"$O(\Delta t)$", fontsize=7.5, color="0.3")
-ax[1].set_xlabel(r"$\Delta t$")
-ax[1].set_ylabel(r"error at $T = 0.1$")
-ax[1].set_title("(b) temporal study, smooth datum, N = 127")
-ax[1].legend(loc="lower right", fontsize=6.4)
+ax[1].set_xlabel(r"time step $\Delta t$ [1]")
+ax[1].set_ylabel(r"error at $T=0.1$ [1]")
+ax[1].set_title("(b) the oracle recovers orders 1 and 2")
+ax[1].legend(loc="upper left", fontsize=6.2, ncol=1)
 ax[1].set_ylim(1e-14, 1e-2)
 
 # (c) temporal pulse
@@ -197,9 +201,9 @@ for i, r_ in enumerate(recs[:4]):
         ax[2].annotate(f"{pw:.2f}", ((r_["dt"] + recs[i + 1]["dt"]) / 2,
                                      np.sqrt(r_["L2"] * recs[i + 1]["L2"])),
                        textcoords="offset points", xytext=(14, 6), fontsize=6.8, color=c[2])
-ax[2].set_xlabel(r"$\Delta t$   (top axis: $r = \Delta t/h^2$)")
-ax[2].set_ylabel(r"error vs oracle at $T = 0.1$")
-ax[2].set_title("(c) temporal study, pulse datum, N = 127")
+ax[2].set_xlabel(r"time step $\Delta t$ [1]")
+ax[2].set_ylabel(r"error vs oracle at $T=0.1$ [1]")
+ax[2].set_title("(c) second order appears only after stiff modes resolve")
 ax[2].legend(loc="lower right")
 top = ax[2].twiny()
 rts = np.array([200, 50, 10, 2.5])
@@ -207,10 +211,11 @@ top.set_xscale("log")
 top.set_xlim(ax[2].get_xlim())
 top.set_xticks(T / (rts * h ** 2))
 top.set_xticklabels([f"{v:g}" for v in rts])
-top.set_xlabel(r"$r$", fontsize=8)
+top.set_xlabel(r"$r$ [1]", fontsize=8)
 top.tick_params(labelsize=7.5)
 top.grid(False)
 top.spines["top"].set_visible(True)
 ax[2].text(0.03, 0.05, "pairwise orders (CN): pre-asymptotic", transform=ax[2].transAxes,
            fontsize=6.6, color=c[2])
+fig.tight_layout()
 savefig(fig, "fig02_separated.png")

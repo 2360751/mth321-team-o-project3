@@ -78,3 +78,27 @@ than $1.00 \pm 0.01$ (FTCS) and $2.00 \pm 0.01$ (CN, CN+Rannacher).
   expectation** was mis-scaled, the code was right. The expected value in the
   test was corrected; this is exactly the sign/scaling risk the hand-checkable
   case exists to catch.
+* **2026-12-07, P10/P11 evidence-scope clarification (no prediction edited).**
+  The preceding P10/P11 amendment's phrase "agrees ... to round-off" conflated
+  two comparisons. The corrected statement is: dense matrices and production
+  steppers on the **same finite \(N=49\) grid** agree to
+  \(1.11\times10^{-16}\); the separate half-line/finite-dense differences reach
+  \(2.06\times10^{-4}\), dominated by the truncated step at large \(r\). The
+  closed forms remain half-line asymptotic limits, not finite-grid identities.
+* **2026-12-07, P4 numerical-value clarification (no prediction edited).** The
+  formula in P4 is exact, but its decimal was rounded incorrectly as
+  \(0.5001229\). The formula and measured value are
+  \(0.5001233903514121\) on \(N=99\); the report and generated tables use the
+  corrected decimal.
+* **2026-12-07, P7 finite-grid clarification (no prediction edited).** Writing
+  the finite-grid start-up factor as \(1/121\) was only a
+  \(\theta\to\pi\) approximation. The exact finite-grid expression gives
+  \(0.00826817134256\), whereas \(1/121=0.00826446281\); the peak-ratio
+  prediction itself remains confirmed.
+* **2026-12-07, P8 expected-error clarification (no prediction edited).** The
+  last two expected errors were written one decade too large. The measured
+  fixed-\(r=5\) errors at \(N=39,79,159,319\) are approximately
+  \(2.17\times10^{-4},1.09\times10^{-4},5.46\times10^{-5},2.72\times10^{-5}\),
+  so the last two should have been anticipated as \(5.5,2.7\times10^{-5}\).
+  This correction concerns the expected magnitudes, not the confirmed
+  first-order slope.

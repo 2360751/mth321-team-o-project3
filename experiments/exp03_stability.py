@@ -189,14 +189,17 @@ ax[0].semilogy(n_top[::10], abs(heat.G_ftcs(0.51, th[0])) ** n_top[::10], ":", c
 mk = {0.49: "o", 0.51: "s"}
 for row in rows_a:
     if row["datum"] == "top mode" and row["r"] == 0.49:
-        ax[0].plot(row["M"], row["amplitude_ratio"], "o", color=c[0], ms=5, label="top mode, r = 0.49")
+        label = "top mode, r = 0.49" if row["M"] == steps[0] else None
+        ax[0].plot(row["M"], row["amplitude_ratio"], "o", color=c[0], ms=5, label=label)
     elif row["datum"] == "top mode":
-        ax[0].plot(row["M"], row["amplitude_ratio"], "s", color=c[1], ms=5, label="top mode, r = 0.51")
+        label = "top mode, r = 0.51" if row["M"] == steps[0] else None
+        ax[0].plot(row["M"], row["amplitude_ratio"], "s", color=c[1], ms=5, label=label)
     else:
-        ax[0].plot(row["M"], row["amplitude_ratio"], "^", color=c[2], ms=5, label="sine datum, r = 0.51")
-ax[0].set_xlabel("step n")
+        label = "sine datum, r = 0.51" if row["M"] == steps[0] else None
+        ax[0].plot(row["M"], row["amplitude_ratio"], "^", color=c[2], ms=5, label=label)
+ax[0].set_xlabel("step n [1]")
 ax[0].set_ylabel(r"amplitude after $n$ steps")
-ax[0].set_title(r"(a) FTCS around $r = 1/2$ (N = 99); lines: $|G|^n$")
+ax[0].set_title(r"(a) only the high-mode probe exposes FTCS growth")
 ax[0].legend(loc="center left", fontsize=7)
 ax[0].set_ylim(1e-5, 1e5)
 
@@ -209,8 +212,9 @@ for i, z in enumerate(zoom):
     ax[1].plot(range(0, 2001, 100), amps, "o" if i == 0 else "s", ms=3.2, color=c[i], ls="none")
     ax[1].semilogy(n2[::50], abs(z["G_top"]) ** n2[::50], "-", color=c[i], lw=1.0,
                    label=f"r = {z['r']:.5f} ({'decays' if i == 0 else 'grows'}; |G| = {abs(z['G_top']):.7f})")
-ax[1].set_xlabel("step n")
-ax[1].set_title(f"(b) sharp threshold $r_{{\\max}}$ = {heat.r_sharp(N):.7f} on N = 99")
+ax[1].set_xlabel("step n [1]")
+ax[1].set_ylabel("top-mode amplitude [1]")
+ax[1].set_title(f"(b) threshold brackets $r_{{\\max}}$ = {heat.r_sharp(N):.7f}")
 ax[1].legend(loc="upper left", fontsize=7)
 
 for i, r in enumerate((0.5, 5.0, 50.0)):
@@ -225,8 +229,9 @@ ax[2].semilogy(0.51 * h ** 2 * np.arange(len(fh)), fh / fh[0], "-", color="crims
                label="FTCS, r = 0.51 (must fail)")
 ax[2].set_xlim(0, 0.05)
 ax[2].set_ylim(1e-12, 1e6)
-ax[2].set_xlabel("t")
-ax[2].set_ylabel(r"$\|U^n\|_{h,2}\,/\,\|U^0\|_{h,2}$")
-ax[2].set_title("(c) CN: claimed bound tested directly")
-ax[2].legend(loc="lower left", fontsize=7)
+ax[2].set_xlabel("time $t$ [1]")
+ax[2].set_ylabel(r"$\|U^n\|_{h,2}\,/\,\|U^0\|_{h,2}$ [1]")
+ax[2].set_title("(c) CN norms non-increase; the stronger bound can fail")
+ax[2].legend(loc="lower left", fontsize=6.5)
+fig.tight_layout()
 savefig(fig, "fig03_stability.png")

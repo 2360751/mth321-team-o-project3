@@ -56,12 +56,20 @@ class CNAsBE(heat.CrankNicolson):
 
 
 class CNClosure(heat.CrankNicolson):
-    """D3: ghost value U_{N+1} := U_N (zero gradient) at x = 1."""
+    """D3: zero-gradient ghost U_{N+1}=U_N, consistently in BOTH CN operators."""
+
+    def __init__(self, N, h, dt):
+        self.N, self.h, self.dt = N, h, dt
+        self.r = dt / h ** 2
+        Lc = heat.lap_matrix(N, h).tolil()
+        Lc[N - 1, N - 1] += 1.0 / h ** 2   # (-2 U_N + U_{N+1}) -> -U_N
+        Lc = Lc.tocsc()
+        eye = sp.identity(N, format="csc", dtype=float)
+        self.lu = spla.splu((eye - 0.5 * dt * Lc).tocsc())
+        self.rhs_matrix = (eye + 0.5 * dt * Lc).tocsc()
 
     def step(self, u):
-        rhs = u + 0.5 * self.r * heat.stencil(u)
-        rhs[-1] += 0.5 * self.r * u[-1]
-        return self.lu.solve(rhs)
+        return self.lu.solve(self.rhs_matrix @ u)
 
 
 def make(variant, scheme, N, dt):
@@ -165,10 +173,20 @@ def a7_reference(v):
     x, _ = heat.grid(N)
     u0 = heat.sine_datum(N)
     exact = heat.exact_sine(x, 0.1)[49]
-    uF, _, _ = solve_to_T(v, "FTCS", u0, N, 0.1, 2041)
-    uC, _, _ = solve_to_T(v, "CN", u0, N, 0.1, 200)
-    eF, eC = abs(uF[49] - exact), abs(uC[49] - exact)
-    return eF < 1e-4 and eC < 1e-4, f"|err| FTCS {eF:.1e}, CN {eC:.1e} (tol 1e-4)", max(eF, eC)
+    errors_found, messages = [], []
+    ok = True
+    for scheme, M in (("FTCS", 2041), ("CN", 200)):
+        try:
+            u, _, _ = solve_to_T(v, scheme, u0, N, 0.1, M)
+            err = abs(u[49] - exact)
+            errors_found.append(err)
+            messages.append(f"{scheme} |err| {err:.1e}")
+            ok = ok and err < 1e-4
+        except Exception as exc:
+            ok = False
+            messages.append(f"{scheme} run rejected: {type(exc).__name__}")
+    value = max(errors_found) if errors_found else None
+    return ok, "; ".join(messages) + " (tol 1e-4)", value
 
 
 AUDITS = [("A1 hand check", a1_hand_check), ("A2 modal factors", a2_modal), ("A3 temporal order", a3_order),
@@ -229,23 +247,26 @@ for i, v in enumerate(VARIANTS):
 ax[0].set_xlim(-0.5, len(VARIANTS) - 0.5)
 ax[0].set_ylim(len(names) - 0.5, -0.5)
 ax[0].grid(False)
-ax[0].set_title("(a) audit matrix: green = passes, orange = flags")
+ax[0].set_title("(a) every planted defect is caught by a distinct pattern")
 
 xs = np.arange(len(VARIANTS))
 w = 0.38
 a5 = [value[v]["A5 final time"] if value[v]["A5 final time"] is not None else np.nan for v in VARIANTS]
 a7 = [value[v]["A7 reference value"] if value[v]["A7 reference value"] is not None else np.nan for v in VARIANTS]
-a5 = [min(a, 1e2) if a > 0 else 1e-12 for a in a5]
-a7 = [min(a, 1e2) if np.isfinite(a) and a > 0 else (1e2 if not np.isfinite(a) else 1e-12) for a in a7]
+a5 = [min(a, 1e2) if np.isfinite(a) and a > 0 else (1e-12 if np.isfinite(a) else np.nan) for a in a5]
+a7 = [min(a, 1e2) if np.isfinite(a) and a > 0 else (1e-12 if np.isfinite(a) else np.nan) for a in a7]
 ax[1].bar(xs - w / 2, a5, width=w, color="#457b9d", label="A5 |inferred time - T| (tol 1e-4)")
 ax[1].bar(xs + w / 2, a7, width=w, color="#e9c46a", label="A7 max |u(0.5,0.1) error| (tol 1e-4)")
+for i, (aa, bb) in enumerate(zip(a5, a7)):
+    if not np.isfinite(aa) and not np.isfinite(bb):
+        ax[1].text(i, 2e-12, "rejected /\nno value", ha="center", va="bottom", fontsize=6)
 ax[1].axhline(1e-4, color="k", lw=0.7, ls=":")
 ax[1].set_yscale("log")
 ax[1].set_ylim(1e-12, 1e2)
 ax[1].set_xticks(xs)
 ax[1].set_xticklabels(ticks, fontsize=7.5)
-ax[1].set_ylabel("measured deviation (log scale)")
-ax[1].set_title("(b) numbers behind two audits (dotted: tolerance)")
+ax[1].set_ylabel("measured deviation [1]")
+ax[1].set_title("(b) independent time/reference audits expose drift")
 ax[1].legend(fontsize=6.5, loc="upper left")
 fig.tight_layout()
 savefig(fig, "fig07_falsification.png")

@@ -16,6 +16,7 @@ Hand computations
      T [1,1] = [-1,-1];  T [1,-1] = [-3, 3].
   FTCS one step on e_1 = (1,0,...) with ratio r: (1-2r, r, 0, ...).
 """
+import json
 import os
 import sys
 
@@ -28,11 +29,14 @@ from heat import (CNRannacher, CrankNicolson, FTCS, G_cn, G_ftcs, errors,
                   exact_sine, grid, oracle, r_sharp, solve_to_T, stencil)
 
 FAIL = []
+RECORDS = []
 
 
 def check(name, got, want, tol=1e-13):
     ok = abs(got - want) <= tol
     FAIL.append(0 if ok else 1)
+    RECORDS.append({"name": name, "got": float(got), "expected": float(want),
+                    "tolerance": float(tol), "pass": bool(ok)})
     print(f"  [{'PASS' if ok else 'FAIL'}] {name}: got {got:.15g}, "
           f"expected {want:.15g} (tol {tol:g})")
 
@@ -83,6 +87,11 @@ check("L v_1 = -mu_1 v_1 (residual)",
       np.max(np.abs(L @ np.array([1.0, 1.0]) + 9.0 * np.array([1.0, 1.0]))), 0.0)
 check("L v_2 = -mu_2 v_2 (residual)",
       np.max(np.abs(L @ np.array([1.0, -1.0]) + 27.0 * np.array([1.0, -1.0]))), 0.0, tol=1e-12)
+u_start = np.array([0.3, -0.2])
+u_next = CrankNicolson(2, h2, 0.01).run(u_start, 1)
+res_cn = ((u_next - u_start) / 0.01
+          - 0.5 * (L @ u_start + L @ u_next))
+check("CN time-discrete evolution residual", float(np.max(np.abs(res_cn))), 0.0, tol=1e-12)
 
 print("\n== hand check 3: boundary enforcement and indexing ==")
 r = 0.3
@@ -183,5 +192,10 @@ eCp = [errors(solve_to_T("CN", up, n, T, M)[0], refp, hh)[0] for M in Ms]
 check("P2 CN temporal order ~ 2 (pulse datum, resolved range M >= 160)",
       fit_order([T / M for M in Ms], eCp), 2.0, tol=0.02)
 
-print("\n" + ("ALL CHECKS PASS" if not any(FAIL) else f"{sum(FAIL)} CHECK(S) FAILED"))
-sys.exit(1 if any(FAIL) else 0)
+all_pass = not any(FAIL)
+out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figures")
+os.makedirs(out_dir, exist_ok=True)
+with open(os.path.join(out_dir, "smoke_results.json"), "w", encoding="utf-8") as fh:
+    json.dump({"all_pass": all_pass, "checks": RECORDS}, fh, indent=2, allow_nan=False)
+print("\n" + ("ALL CHECKS PASS" if all_pass else f"{sum(FAIL)} CHECK(S) FAILED"))
+sys.exit(0 if all_pass else 1)

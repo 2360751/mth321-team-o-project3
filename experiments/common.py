@@ -1,7 +1,10 @@
 """Shared utilities for the experiment scripts (Team O, Project 3)."""
 import json
 import os
+import platform
+import subprocess
 import sys
+from datetime import datetime, timezone
 
 import numpy as np
 
@@ -21,6 +24,29 @@ def fit_order(xs, es):
     p = np.polyfit(np.log(xs[good]), np.log(es[good]), 1)
     resid = np.log(es[good]) - np.polyval(p, np.log(xs[good]))
     return float(p[0]), float(np.abs(resid).max() / np.log(10.0))
+
+
+def fit_standard_error(xs, es):
+    """Standard error of the log--log least-squares slope.
+
+    With y_i = log(e_i), x_i = log(x_i), the usual unbiased residual
+    variance is SSE/(n-2), so Var(slope) = SSE/(n-2) / sum((x-xbar)^2).
+    The value is NaN when fewer than three positive points are available.
+    """
+    xs = np.asarray(xs, float)
+    es = np.asarray(es, float)
+    good = es > 0
+    x = np.log(xs[good])
+    y = np.log(es[good])
+    n = len(x)
+    if n < 3:
+        return float("nan")
+    p = np.polyfit(x, y, 1)
+    residual = y - np.polyval(p, x)
+    sxx = float(np.sum((x - x.mean()) ** 2))
+    if sxx == 0:
+        return float("nan")
+    return float(np.sqrt(np.sum(residual ** 2) / (n - 2) / sxx))
 
 
 def pairwise(es):
@@ -43,12 +69,65 @@ def load_results():
     return {}
 
 
+def _json_safe(value):
+    """Convert NumPy scalars and non-finite values to strict JSON values."""
+    if isinstance(value, dict):
+        return {str(k): _json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(v) for v in value]
+    if isinstance(value, np.ndarray):
+        return _json_safe(value.tolist())
+    if isinstance(value, (np.integer,)):
+        return int(value)
+    if isinstance(value, (np.floating, float)):
+        v = float(value)
+        return v if np.isfinite(v) else None
+    if isinstance(value, (np.bool_,)):
+        return bool(value)
+    return value
+
+
+def _write_results(res):
+    res = _json_safe(res)
+    with open(_results_path(), "w", encoding="utf-8") as fh:
+        json.dump(res, fh, indent=2, allow_nan=False)
+    return res
+
+
+def _metadata():
+    import scipy
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
+                                capture_output=True, text=True).stdout.strip()
+        # Generated figures/tables/PDFs change during a normal run.  Track dirt
+        # in the source/evidence inputs separately so the flag remains useful.
+        status = subprocess.run([
+            "git", "status", "--porcelain", "--untracked-files=all", "--", ".",
+            ":(exclude)figures/**", ":(exclude)report/tables/**",
+            ":(exclude)deliverables/**", ":(exclude)report/main.pdf",
+            ":(exclude)slides/Team_O.pdf", ":(exclude).audit/**"],
+            cwd=ROOT, check=True, capture_output=True, text=True).stdout
+        source_dirty = bool(status.strip())
+    except (OSError, subprocess.CalledProcessError):
+        commit = "unknown (not a git checkout)"
+        source_dirty = None
+    return {"run_started_utc": os.environ.get(
+                "TEAMO_RUN_STARTED_UTC", datetime.now(timezone.utc).isoformat()),
+            "metadata_updated_utc": datetime.now(timezone.utc).isoformat(),
+            "git_commit": commit,
+            "git_source_dirty": source_dirty,
+            "python": platform.python_version(),
+            "numpy": np.__version__, "scipy": scipy.__version__,
+            "platform": platform.platform(),
+            "processor": platform.processor() or os.environ.get("PROCESSOR_IDENTIFIER", "unknown"),
+            "command": "python code/run_all.py"}
+
+
 def merge_results(update):
     res = load_results()
     res.update(update)
-    with open(_results_path(), "w") as fh:
-        json.dump(res, fh, indent=2, default=float)
-    return res
+    res["_meta"] = _metadata()
+    return _write_results(res)
 
 
 def registry(exp_id, **fields):
@@ -59,8 +138,8 @@ def registry(exp_id, **fields):
     rec.update(fields)
     rec["script"] = f"experiments/{exp_id}.py"
     reg[exp_id] = rec
-    with open(_results_path(), "w") as fh:
-        json.dump(res, fh, indent=2, default=float)
+    res["_meta"] = _metadata()
+    _write_results(res)
 
 
 # ------------------------------------------------------------------ numbers

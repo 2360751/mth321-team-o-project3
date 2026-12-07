@@ -99,8 +99,10 @@ def exact_pulse(x, t, K=4000):
         u(x,t) = sum_k (2/(k pi)) [cos(k pi/4) - cos(k pi/2)]
                         e^{-k^2 pi^2 t} sin(k pi x),
 
-    truncated at K terms.  At t = 0 the series is the step and does not
-    converge pointwise, so this is a reference for t > 0 only."""
+    truncated at K terms.  At t = 0 the Fourier series converges to the
+    midpoint 1/2 at the interior jumps (with Gibbs overshoot nearby), rather
+    than to every value assigned by the indicator datum.  We therefore use
+    this as a reference for t > 0 only."""
     x = np.asarray(x, dtype=float)
     k = np.arange(1, K + 1)
     coef = (2.0 / (k * np.pi)) * (np.cos(k * np.pi / 4) - np.cos(k * np.pi / 2))

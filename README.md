@@ -9,104 +9,157 @@ u_t = u_{xx}\quad(0<x<1,\; t>0),\qquad u(0,t)=u(1,t)=0,\qquad u(x,0)=u_0(x).
 $$
 
 We compare **forward-time centred-space (FTCS)** with **Crank–Nicolson (CN)**,
-plus a documented modification of CN: a two-half-step backward-Euler start-up
-(Rannacher).  Two data are used: the compatible smooth datum $u_0=\sin(\pi x)$
-(exact solution $e^{-\pi^2 t}\sin\pi x$) and the discontinuous stress datum
-$u_0=\mathbf 1_{[1/4,\,1/2]}$ (compatible with the zero Dirichlet data).
+plus a documented modification of CN: two backward-Euler half steps covering
+the first time interval (Rannacher start-up). Two data are used: the compatible
+smooth datum $u_0=\sin(\pi x)$, with exact solution
+$e^{-\pi^2t}\sin\pi x$, and the internally discontinuous stress datum
+$u_0=\mathbf 1_{[1/4,\,1/2]}$, with a sine-series reference for $t>0$.
 
-The investigation covers the eight-item minimum evidence chain, separated
-spatial/temporal refinements, a directly-tested stability argument, a
-PDE-specific positivity diagnostic, a cost–accuracy study and a falsification
-suite for the audits.  See `report/main.tex` (once compiled: `report/main.pdf`)
-for the full write-up, and `docs/precomputation_record.md` for predictions
-written before the experiments.
+The investigation covers smooth and stress runs, separated spatial/temporal
+refinement, directly tested stability bounds, a PDE-specific positivity
+diagnostic, matched-target cost–accuracy and a falsification suite for the
+audits themselves. See `report/main.pdf` for the complete report and
+`docs/precomputation_record.md` for predictions recorded before the runs.
 
 ## One-command reproduction
 
 ```bash
-python -m pip install -r requirements.txt     # numpy, scipy, matplotlib
+python -m pip install -r requirements.txt
 python code/run_all.py                        # or: python run_all.py
 ```
 
-This runs the seven experiment scripts, regenerates every table in
-`report/tables/` from `figures/results.json` and runs `tests/test_smoke.py`.
-It takes about eight minutes on the development machine (the tightest
-cost–accuracy target forces a 2.36-million-step FTCS run).  Runtime warnings
-from the dense positivity bisections are expected and harmless.
+The driver:
 
-**Compiling the report** (needs a LaTeX distribution with `algorithmic`):
+1. runs the hand-computable smoke checks;
+2. removes the previous generated JSON and seven final PNGs so stale evidence
+   cannot silently be reused;
+3. runs all seven experiments in order and stops immediately on failure;
+4. regenerates every LaTeX table from `figures/results.json`;
+5. runs `tests/test_consistency.py`, including independent final-time and
+   ratio-direction checks.
+
+Runtime is several minutes on the development machine and is dominated by the
+2.36-million-step FTCS cost case and its repeated solve-only timings. Dense
+positivity bisections may emit expected runtime warnings; a non-zero exit status
+always means reproduction failed.
+
+The machine-readable metadata in `figures/results.json` records the numerical
+source commit, whether source/evidence inputs were dirty (generated figures,
+tables and PDFs are excluded), UTC time, Python/NumPy/SciPy versions, platform,
+processor and reproduction command. Wall-clock results are machine-dependent;
+deterministic modal, order, threshold and error results are the primary evidence.
+
+## Build the PDF deliverables
+
+A LaTeX distribution with Beamer and `algorithmicx` is required. The report uses
+an inline `thebibliography`; **BibTeX is not needed**.
+
+```bash
+python code/build_deliverables.py
+```
+
+This verified build command compiles each PDF twice, refreshes the three files
+in `deliverables/`, creates a deterministic ZIP containing the complete
+reproduction source and current evidence, and checks every PDF copy and ZIP
+member byte-for-byte. The equivalent manual compilation commands are:
 
 ```bash
 cd report
-pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
-# or: tectonic main.tex
+pdflatex main.tex
+pdflatex main.tex
+
+cd ../slides
+pdflatex Team_O.tex
+pdflatex Team_O.tex
 ```
 
-**Slides:** `slides/Team_O.tex` (Beamer, 16:9) → `slides/Team_O.pdf` (build with `tectonic Team_O.tex`; no spaces in the file names, so the commands above copy and paste cleanly).
+The slide deck has **19 frames**: frames 1–13 are the exactly timed 10-minute
+main talk, frame 14 supports the 3-minute Q&A, and frames 15–19 are backup.
+The three-speaker script in `video/presentation_script_3speakers.md` uses the
+same frame numbers and timing.
 
 ## Repository layout
 
 | path | contents |
 |---|---|
-| `code/heat.py` | team-written schemes, grid, exact solutions, oracle, norms, step matrices |
-| `code/run_all.py` | the one-command reproduction driver |
-| `experiments/exp01…exp07` | numbered experiments; each writes its figure and its `results.json` block |
-| `experiments/common.py` | fitting, result merging, experiment registry, plotting helpers |
-| `experiments/make_tables.py` | **all** LaTeX tables, generated from `figures/results.json` |
-| `tests/test_smoke.py` | hand-computable N=1, N=2 checks and pre-registered expectations |
-| `figures/` | seven PNGs and the machine-readable `results.json` |
-| `report/` | `main.tex`, generated `tables/*.tex`, compiled PDF |
-| `slides/` | Beamer source and PDF |
-| `docs/` | pre-computation record, role handover, ICS and audit source material |
-| `video/` | three-speaker presentation script |
-| `Q&A_prep.md`, `VIVA_slide_by_slide.md`, `SUBMISSION_CHECKLIST.md` | assessment preparation |
+| `code/heat.py` | team schemes, grid, exact solutions, semidiscrete oracle, norms, step matrices |
+| `code/run_all.py` | fail-fast one-command reproduction driver |
+| `code/build_deliverables.py` | verified PDF compilation and deterministic source/evidence packaging |
+| `experiments/exp01…exp07` | numbered experiments and seven final figures |
+| `experiments/common.py` | fitting with slope standard errors, strict JSON, metadata, registry, plotting |
+| `experiments/make_tables.py` | all LaTeX tables generated from the current results |
+| `tests/test_smoke.py` | measured hand-computable checks and `figures/smoke_results.json` |
+| `tests/test_consistency.py` | cross-file protocol, table and narrative regressions |
+| `figures/` | seven PNGs, strict `results.json`, actual smoke-test output |
+| `report/` | report source, generated tables and compiled 29-page PDF |
+| `slides/` | 16:9 Beamer source and compiled PDF |
+| `docs/` | pre-computation record, AI log, role handover, problem sheet, three ICS drafts |
+| `video/` | three-speaker 10-minute presentation script |
+| `Q&A_prep.md`, `VIVA_slide_by_slide.md` | assessment preparation |
+| `deliverables/` | submission copies: report PDF, slides PDF and code ZIP |
 
-## Grid and sign conventions (one convention everywhere)
+## Grid and sign conventions
 
-* $N$ interior nodes $x_j=jh$, $j=1,\dots,N$, $h=1/(N+1)$; the Dirichlet
-  nodes are **not** unknowns, so a state vector has length $N$.
+* $N$ interior nodes $x_j=jh$, $j=1,\dots,N$, $h=1/(N+1)$; Dirichlet nodes are
+  not unknowns.
 * $(LU)_j=(U_{j-1}-2U_j+U_{j+1})/h^2$ with $U_0=U_{N+1}=0$; $L$ is symmetric
-  **negative** semidefinite and the PDE reads $U'=LU$.
-* Exact grid modes: $v_k(j)=\sin(k\pi j/(N+1))$, $\lambda_k=-\mu_k$,
-  $\mu_k=4\sin^2(\theta_k/2)/h^2$, $\theta_k=k\pi/(N+1)$.
-* Final time: $\Delta t=T/M$ exactly — $M$ full steps, no shortened last step.
+  negative semidefinite and $U'=LU$.
+* Exact grid modes are $v_k(j)=\sin(k\pi j/(N+1))$ with
+  $\lambda_k=-\mu_k$, $\mu_k=4\sin^2(\theta_k/2)/h^2$ and
+  $\theta_k=k\pi/(N+1)$.
+* Final time is exact: $\Delta t=T/M$ and $M$ full steps, with no shortened
+  last step. Early fixed-$r$ positivity sweeps are separate protocols and may
+  run beyond the final-time accuracy horizon; the two are never conflated.
+* The FTCS guard rejects $r>r_{\rm sharp}(N)$ unless `bypass_guard=True` is
+  explicitly supplied for a labelled instability experiment.
 
-## Numerical libraries used (and nothing else)
+## Numerical libraries
 
-| operation | call | settable tolerance? |
+| operation | call | iterative tolerance? |
 |---|---|---|
-| sparse LU factorisation of $I-\tfrac{\Delta t}{2}L$ | `scipy.sparse.linalg.splu` | no (direct) |
-| sparse matrix construction / arithmetic | `scipy.sparse.diags` | no |
-| Fourier sine synthesis (oracle) | `numpy` matrix product | no |
-| eigen-checks and dense positivity matrices | `numpy.linalg.solve/inv/eigvalsh` | no (dense direct) |
+| sparse LU of $I-\tfrac{\Delta t}{2}L$ | `scipy.sparse.linalg.splu` | no (direct) |
+| sparse matrix construction/arithmetic | `scipy.sparse.diags` | no |
+| Fourier sine synthesis (oracle) | NumPy matrix products | no |
+| eigen/check and dense positivity matrices | `numpy.linalg.solve/inv/eigvalsh` | no (direct) |
 | least-squares order fits | `numpy.polyfit` | no |
-| plotting | `matplotlib` | no numerical role |
+| plotting | Matplotlib | no numerical role |
 
-Both time-stepping schemes, the boundary enforcement, the start-up and the
-final-time handling are team-written in `code/heat.py`.  The FTCS stability
-guard rejects $r>r_{\rm sharp}(N)$ unless `bypass_guard=True` is passed for a
-labelled instability experiment.
+The time-stepping schemes, boundary enforcement, Rannacher start-up and
+final-time handling are implemented in `code/heat.py`.
 
-## Evidence and provenance
+## Evidence, timing and provenance
 
-* `figures/results.json` is the single source of numbers: every table in
-  `report/tables/` is generated from it, and the experiment register in the
-  appendix is generated from the same file.
-* `docs/precomputation_record.md` fixes the predictions before the runs;
-  Appendix D prints outcomes beside them, including the two predictions that
-  were **falsified** (P10, P11).
-* `experiments/exp07_falsification.py` plants four defects in local copies
-  of the schemes (never in production code) and shows that the audit suite
-  catches all four; the clean code passes every audit.
-* Git history: `git log` records the development; the contribution statement
-  in Appendix C is supported by that history and by the per-member role cards
-  in `docs/role_handover.md`.
+* `figures/results.json` is the machine-readable source for every generated
+  table and the experiment registry. Important hand-written narrative values
+  are additionally checked by `tests/test_consistency.py`; this is not a claim
+  that prose can never contain an unchecked error.
+* Log–log order fits report both slope and standard error. Positivity closed
+  forms are labelled **half-line asymptotic limits**; dense matrices and
+  production steppers are compared on the same finite grid.
+* The primary wall-clock is the **median of five solve-only runs**. Grid/matrix
+  setup, LU factorisation, reference/oracle construction, error evaluation,
+  plotting and I/O are excluded. Setup is measured separately, and best/all
+  repeats remain in the JSON. Cost plots use $x={}$cost and $y={}$achieved error.
+* The matched-cost search returns the first acceptable point from the declared
+  doubling/bisection protocol. It is not presented as a proof of globally
+  minimal $M$.
+* `experiments/exp07_falsification.py` plants four defects only in local copies.
+  Clean code passes all seven audits; every planted defect has a distinct flag
+  pattern. A rejected run is recorded as a rejection, not a fabricated error.
+* Predictions P10 and P11 were falsified and remain visible in
+  `docs/precomputation_record.md` and the generated outcome table.
 
-## AI transparency
+## AI transparency and individual confirmation
 
-The AI contribution, the four challenge prompts and the independent checks
-are recorded in Appendix B of the report and in `docs/ai_log.md`.  The AI was
-used for code drafting, derivation cross-checks and LaTeX preparation; every
-number in the report was regenerated from the experiments, and the
-hand-checkable cases in `tests/test_smoke.py` were used to catch sign,
-scaling, indexing and boundary errors.
+`docs/ai_log.md` and Appendix B record substantial AI assistance, reasonable
+failure modes, independent checks, limitations and corrections found during
+post-generation audit. The three files `docs/ics_*.md` and Appendix C are
+**drafts for individual verification**, not signatures or proof of personal
+contribution. Each member must correct inaccuracies, inspect the evidence and
+sign/date only their own statement.
+
+The existing git history was authored under Zihan Xu's identity. It must not be
+rewritten or supplemented with fabricated authors to imply work that did not
+happen. Role rotation and actual contributions require confirmation by all
+three members. The peer-review fields, CORE upload, peer assessment and the
+no-AI viva also remain human responsibilities.

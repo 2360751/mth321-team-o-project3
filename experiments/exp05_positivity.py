@@ -18,12 +18,16 @@ interior diagonal: (A^{-1})_ii = 1/sqrt(1+2r)  (line + image).
         w_1 = (1-rho)^3/(1+rho)  (positive for all r);  then the first CN step:
         (S w)_1 = w_1 [ 2 (1-rho)^2 / (1-rho^2)^2 - 1 ]   -> zero at rho = sqrt2 - 1, r = 1 + sqrt2.
 
-Finite-grid correction to all of these is O(rho^{2(N+1)}) (image source at the
-far boundary): measured at N = 5, 9, 19, 49.
+Finite-grid corrections are datum dependent: the boundary-spike cone threshold
+has a far-image correction O(rho^{2(N+1)}), whereas an interior spike depends on
+its distance to both boundaries and a truncated step also has an O(rho^m)
+right-edge correction.  The closed forms above are HALF-LINE limits, not exact
+finite-grid identities for every datum.
 Pulse datum 1_[1/4,1/2] (compatible): threshold NOT predicted (P10); measured in
 exp04 and compared here with the cone limit.
-Grid: N = 49 for the bisections (dense step matrices); N = 99 spot checks with
-the team steppers.  Output: figures/fig05_positivity.png, results.json['exp05'].
+Grid: N = 49 for the bisections (dense step matrices) and same-grid production
+stepper checks; N = 99 for the full runs.  Output: figures/fig05_positivity.png,
+results.json['exp05'].
 """
 import numpy as np
 from scipy.optimize import brentq
@@ -162,7 +166,7 @@ print(f"  P11 (predicted 3/2 = {INTERIOR}): measured {out['P11']['measured']:.6f
       f"closed form {RANNACHER_THEN_CN:.6f} -> {'CONFIRMED' if out['P11']['confirmed'] else 'FALSIFIED'}")
 
 # ------------------------------------------------------ (c) closed-form values vs dense/stepper
-print("exp05 (c): closed-form values vs dense matrices (N = 49) and the team steppers (N = 99)")
+print("exp05 (c): half-line closed forms vs dense matrices and team steppers on the SAME grid (N = 49)")
 vals = []
 for r in (0.5, 1.0, CONE, 2.0, 5.0, 20.0):
     N = 49
@@ -176,20 +180,33 @@ for r in (0.5, 1.0, CONE, 2.0, 5.0, 20.0):
            "ran_then_cn_closed": float(rannacher_then_cn_value(r)),
            "w1_dense": float((B @ (B @ spike(N)))[0]),
            "w1_closed": float((1 - rho(r)) ** 3 / (1 + rho(r)))}
-    # team steppers at N = 99: one step of the actual code
-    _, h = heat.grid(99)
-    row["S11_stepper_N99"] = float(heat.make_stepper("CN", 99, r * h ** 2).run(spike(99), 1)[0])
-    row["step_stepper_N99"] = float(heat.make_stepper("CN", 99, r * h ** 2).run(step_datum(99), 1)[0])
-    st = heat.make_stepper("CN-Rannacher", 99, r * h ** 2)
+    # team steppers on the SAME N = 49 grid: dense-vs-stepper agreement is
+    # then a round-off check.  The half-line column is a separate asymptotic
+    # reference and is not asserted to equal every finite-grid value.
+    _, h = heat.grid(N)
+    row["S11_stepper_N49"] = float(heat.make_stepper("CN", N, r * h ** 2).run(spike(N), 1)[0])
+    row["step_stepper_N49"] = float(heat.make_stepper("CN", N, r * h ** 2).run(step_datum(N), 1)[0])
+    st = heat.make_stepper("CN-Rannacher", N, r * h ** 2)
     rec = {}
-    st.run(spike(99), 2, rec)
-    row["ran_then_cn_stepper_N99"] = float(rec[2][0])
+    st.run(spike(N), 2, rec)
+    row["ran_then_cn_stepper_N49"] = float(rec[2][0])
     vals.append(row)
-    print(f"  r={r:.6f}: S11 dense {row['S11_dense']:+.6e} closed {row['S11_closed']:+.6e} stepper {row['S11_stepper_N99']:+.6e} | "
+    print(f"  r={r:.6f}: S11 dense {row['S11_dense']:+.6e} closed {row['S11_closed']:+.6e} stepper {row['S11_stepper_N49']:+.6e} | "
           f"Sii {row['Sii_dense']:+.6e}/{row['Sii_closed']:+.6e} | step {row['step_dense']:+.6e}/{row['step_closed']:+.6e} "
-          f"stepper {row['step_stepper_N99']:+.6e} | Rannacher->CN {row['ran_then_cn_dense']:+.6e}/{row['ran_then_cn_closed']:+.6e} "
-          f"stepper {row['ran_then_cn_stepper_N99']:+.6e} | w_1 {row['w1_dense']:.6f}/{row['w1_closed']:.6f}")
+          f"stepper {row['step_stepper_N49']:+.6e} | Rannacher->CN {row['ran_then_cn_dense']:+.6e}/{row['ran_then_cn_closed']:+.6e} "
+          f"stepper {row['ran_then_cn_stepper_N49']:+.6e} | w_1 {row['w1_dense']:.6f}/{row['w1_closed']:.6f}")
 out["closed_vs_measured"] = vals
+out["closed_form_scope"] = "half-line asymptotic identities; finite-grid values measured separately"
+out["max_dense_stepper_abs_diff"] = max(
+    abs(row[d] - row[s]) for row in vals
+    for d, s in (("S11_dense", "S11_stepper_N49"),
+                 ("step_dense", "step_stepper_N49"),
+                 ("ran_then_cn_dense", "ran_then_cn_stepper_N49")))
+out["max_halfline_dense_abs_diff"] = max(
+    abs(row[d] - row[c]) for row in vals
+    for d, c in (("S11_dense", "S11_closed"), ("Sii_dense", "Sii_closed"),
+                 ("step_dense", "step_closed"), ("w1_dense", "w1_closed"),
+                 ("ran_then_cn_dense", "ran_then_cn_closed")))
 
 # ------------------------------------------------------ (d) data dependence: P10
 print("exp04 thresholds (pulse) vs the cone limit -- P10")
@@ -224,7 +241,7 @@ registry("exp05_positivity",
          question="For which r does one step keep non-negative data non-negative, and does the answer depend on the data?",
          changed="r; datum (spike, interior spike, incompatible step, pulse); start-up (CN, CN half, BE half, Rannacher then CN)",
          fixed="zero Dirichlet data; dense one-step matrices",
-         grid="N = 5, 9, 19, 49 (bisection); N = 99 (stepper spot checks, runs)",
+         grid="N = 5, 9, 19, 49 (bisection); N = 49 (same-grid stepper checks); N = 99 (runs)",
          final_time="one step (or: two BE half steps + one CN step); runs: 30 steps",
          reference="closed forms from the half-line Green function (report Section 5)",
          norm="minimum entry of the one-step image; min U over the run",
@@ -259,9 +276,9 @@ for i, N in enumerate((5, 9, 19, 49)):
 ax[0, 0].axhline(0, color="k", lw=0.6)
 ax[0, 0].set_ylim(-1.02, 0.6)
 ax[0, 0].set_xlim(1e-3, 200)
-ax[0, 0].set_xlabel("r")
-ax[0, 0].set_ylabel("minimum of the one-step image")
-ax[0, 0].set_title("(a) closed forms; x = measured zero crossings (N = 5..49)")
+ax[0, 0].set_xlabel(r"$r=\Delta t/h^2$ [1]")
+ax[0, 0].set_ylabel("minimum one-step image [1]")
+ax[0, 0].set_title("(a) the boundary spike sets the smallest positivity limit")
 ax[0, 0].legend(fontsize=6.5, loc="upper right")
 
 rr2 = np.logspace(-2, 1.7, 500)
@@ -273,8 +290,9 @@ ax[0, 1].axvline(STEP, color=c[0], lw=0.8, ls=":")
 ax[0, 1].text(STEP * 1.05, -0.9, "r = 4", fontsize=7, color=c[0])
 ax[0, 1].axhline(0, color="k", lw=0.6)
 ax[0, 1].set_ylim(-1.02, 0.75)
-ax[0, 1].set_xlabel("r")
-ax[0, 1].set_title("(b) incompatible step at the Dirichlet end: first node")
+ax[0, 1].set_xlabel(r"$r=\Delta t/h^2$ [1]")
+ax[0, 1].set_ylabel("$U^1_1$ [1]")
+ax[0, 1].set_title("(b) the incompatible step loses positivity near $r=4$")
 ax[0, 1].legend(fontsize=6.5, loc="lower right")
 
 labels = ["cone\n(entry-wise)", "spike $e_1$", "interior\nspike", "step", "CN half\nstep", "Rannacher\nthen CN"]
@@ -289,8 +307,8 @@ for i, (a, b) in enumerate(zip(closedv, measv)):
     ax[1, 0].text(i, max(a, b) + 0.08, f"diff {b - a:+.0e}", ha="center", fontsize=6.2)
 ax[1, 0].set_xticks(xp)
 ax[1, 0].set_xticklabels(labels, fontsize=6.5)
-ax[1, 0].set_ylabel("threshold in r")
-ax[1, 0].set_title("(c) threshold: closed form vs measured")
+ax[1, 0].set_ylabel("threshold $r$ [1]")
+ax[1, 0].set_title("(c) finite-grid bisections approach the half-line limits")
 ax[1, 0].legend(fontsize=6.5)
 
 dat = ["spike", "step", "pulse (N=49)", "pulse (N=99)", "pulse (N=199)"]
@@ -303,8 +321,8 @@ ax[1, 1].axhline(CONE, color="k", lw=0.7, ls=":", label="cone limit 1.1716")
 ax[1, 1].set_yscale("log")
 ax[1, 1].set_xticks(xp)
 ax[1, 1].set_xticklabels(dat, fontsize=6.5)
-ax[1, 1].set_ylabel("threshold in r (log scale)")
-ax[1, 1].set_title("(d) the threshold depends on the data (CN)")
+ax[1, 1].set_ylabel("threshold $r$ [1]")
+ax[1, 1].set_title("(d) positivity thresholds depend on datum and grid")
 ax[1, 1].legend(fontsize=6.5)
 fig.tight_layout()
 savefig(fig, "fig05_positivity.png")
