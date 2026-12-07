@@ -7,7 +7,7 @@
 
 ## 必须交付
 
-- [x] 最终报告 `report/main.pdf`（29 页，含 ICS 草稿与 AI 日志）
+- [x] 最终报告 `report/main.pdf`（30 页，含 ICS 草稿与 AI 日志）
 - [x] 报告源码 `report/main.tex` 与自动生成的 `report/tables/*.tex`
 - [x] 幻灯片 `slides/Team_O.pdf`（19 页，16:9；1–13 正式 10:00，14 Q&A，15–19 backup）
 - [x] 代码（`code/`, `experiments/`, `tests/`）+ `requirements.txt` + 根目录 `run_all.py`
@@ -33,7 +33,7 @@
 - [x] 预计算记录 + 结果并排（Appendix D）
 - [x] 一条命令复现：`python code/run_all.py`
 - [x] 算法伪代码用 `algorithmic`（Algorithm 1）
-- [x] 页数 ≥ 8（实际 29）
+- [x] 页数 ≥ 8（实际 30）
 
 ## 三位成员必须亲自做的事（AI 不能代劳）
 

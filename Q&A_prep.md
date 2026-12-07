@@ -117,13 +117,13 @@ A: No. BE half steps alone are elementwise positive, but subsequent CN steps can
 A: For CN variants, choose the first ladder grid meeting the spatial budget target/2, then the first acceptable point from doubling and bisection meeting the temporal budget target/2. The triangle inequality bounds the combined error, which is also measured. FTCS has $M=\lceil2T/h^2\rceil$ imposed by stability. The search point is not claimed to be globally minimal. See Slide 11.
 
 **Q: What are the headline matched-cost results?**  
-A: At smooth target $10^{-6}$, FTCS uses $N=767,M=117965,0.645$ s; CN uses the same $N$, $M=206,0.0042$ s. At pulse target $10^{-5}$, FTCS uses $N=1535,M=2359296,16.367$ s; CN uses $N=2047,M=3859,0.193$ s; Rannacher uses $N=2047,M=50,0.0024$ s. Across all reported targets, the FTCS/CN step ratio is 21–611. See Slide 11.
+A: At smooth target $10^{-6}$, FTCS uses $N=767,M=117965,0.980$ s; CN uses the same $N$, $M=206,0.0067$ s. At pulse target $10^{-5}$, FTCS uses $N=1535,M=2359296,20.019$ s; CN uses $N=2047,M=3859,0.163$ s; Rannacher uses $N=2047,M=50,0.0021$ s. Across all reported targets, the FTCS/CN step ratio is 21–611. See Slide 11.
 
 **Q: What exactly is timed?**  
 A: The primary wall-clock is the median of five solve-only runs. Setup, LU factorisation, reference and error construction, I/O and plotting are excluded. The plot uses cost on the x-axis and achieved mesh-scaled L2 error on the y-axis. Step counts and wall-clock are reported separately. See Slide 11.
 
 **Q: Are the huge Rannacher ratios asymptotic conclusions?**  
-A: No. At the tight pulse target, FTCS/Rannacher is 47,186 in steps and 6,880 in solve-only wall-clock on this implementation and machine. They are local measurements illustrating the benefit of removing slowly decaying high-mode error, not a complexity theorem or a universal speedup. Wall-clock ratios were not predicted; only the step-count ordering was pre-registered. See Slide 11 and Slide 13.
+A: No. At the tight pulse target, FTCS/Rannacher is 47,186 in steps and 9,444 in solve-only wall-clock on this implementation and machine. They are local measurements illustrating the benefit of removing slowly decaying high-mode error, not a complexity theorem or a universal speedup. Wall-clock ratios were not predicted; only the step-count ordering was pre-registered. See Slide 11 and Slide 13.
 
 ### F. Planted defects and reproducibility
 

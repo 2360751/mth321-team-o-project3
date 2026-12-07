@@ -659,17 +659,17 @@ $N$ is free. The smooth case uses $T=0.1$ with the closed-form solution;
 the pulse uses $T=0.5$ with the series.
 
 Table~\ref{tab:cost} shows the result. At target $10^{-6}$ on the smooth
-datum, FTCS needs $N=767$, $M=117\,965$ and $0.645\,$s (median of five
-solve-only runs); CN needs the same $N$ but only $M=206$ and $0.0042\,$s.
+datum, FTCS needs $N=767$, $M=117\,965$ and $0.980\,$s (median of five
+solve-only runs); CN needs the same $N$ but only $M=206$ and $0.0067\,$s.
 At target $10^{-5}$ on the pulse, FTCS needs $N=1535$, $M=2\,359\,296$ and
-$16.367\,$s, while CN needs $N=2047$, $M=3859$ and $0.193\,$s. The CN step
+$20.019\,$s, while CN needs $N=2047$, $M=3859$ and $0.163\,$s. The CN step
 ratios run from $21$ to $611$. Prediction P9 claimed only the step-count
 ordering; wall-clock ratios were explicitly not predicted, because the
 Python loop overhead per step differs between the explicit stencil and an LU
-solve. The measured FTCS/CN wall ratio reaches $\times154$ on the smooth
+solve. The measured FTCS/CN wall ratio reaches $\times147$ on the smooth
 case. On the tight pulse case Rannacher reaches the target in 50 steps and
-$0.0024\,$s, giving FTCS/Rannacher ratios of $\times47\,186$ in steps and
-$\times6880$ in solve-only wall-clock. These very large ratios are local
+$0.0021\,$s, giving FTCS/Rannacher ratios of $\times47\,186$ in steps and
+$\times9444$ in solve-only wall-clock. These very large ratios are local
 measurements on this implementation and machine, not asymptotic claims. The
 Rannacher numbers illustrate the point from Section~\ref{sec:clinic}: on a
 discontinuous datum it removes the slowly decaying high-mode error, so far
@@ -1109,6 +1109,10 @@ planted-defect audits before any extension. Reproduce with
 \bottomrule
 \end{tabular}
 \end{center}
+
+\noindent\small Numerical source commit: \texttt{172a656} (full hash and clean-source
+flag in \texttt{figures/results.json}). Public repository:
+\url{https://github.com/2360751/mth321-team-o-project3}.
 
 \noindent\textbf{Peer checker (must be a real person):}
 \underline{\hspace{4cm}} \quad \textbf{Date:} \underline{\hspace{2cm}}

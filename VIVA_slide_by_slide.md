@@ -17,7 +17,7 @@
 | 8 | 5:25–6:25 Beixue | CN clinic：Rannacher 抑制而非代数消除；早期扫描与终时刻精度是不同协议 | 峰比 0.010106；从 step 46–60 低于 $1.52\times10^{-7}$；$r=\Delta t/h^2$；$r=3$ 精度严格 $T=0.5$ |
 | 9 | 6:25–7:00 Beixue | Suppression is not positivity：晚期主要是空间误差，首步保正也不能外推 20 步 | 晚期约 $8.76\times10^{-5}$；$r=500$ 首步 $+4.084\times10^{-3}$，20 步 $-6.207\times10^{-5}$ |
 | 10 | 7:00–7:55 Yumo | Positivity thresholds：数据、网格、观察窗口和启动方式都重要 | 半直线：$4-2\sqrt2$、$3/2$、$4$、$1+\sqrt2$；N=99 CN 阈值 152.456/40.049，R 20 步 413.303 |
-| 11 | 7:55–9:00 Yumo | Matched cost：横轴成本、纵轴实际误差；五次 solve-only 中位数 | smooth：117965 步/0.645 s vs 206 步/0.0042 s；pulse：2359296 步/16.367 s，CN 3859/0.193 s，R 50/0.0024 s |
+| 11 | 7:55–9:00 Yumo | Matched cost：横轴成本、纵轴实际误差；五次 solve-only 中位数 | smooth：117965 步/0.980 s vs 206 步/0.0067 s；pulse：2359296 步/20.019 s，CN 3859/0.163 s，R 50/0.0021 s |
 | 12 | 9:00–9:30 Yumo | Planted defects：干净代码 7/7，四种缺陷各有不同审计指纹 | D1/D2/D3/D4 = 6/4/6/2 flags；D3 row 0、order 0.000、time 0.0680273；D4 CN error $3.7\times10^{-3}$ |
 | 13 | 9:30–10:00 Yumo | Limitations, next experiment, conclusion：明确模型范围，下一步量化有限网格修正 | 不外推变系数/非线性；不把本机墙钟比当复杂度定律 |
 | 14 | 10:00–13:00 全员 | Q&A：oracle、稳定但振荡、Rannacher 不正性、下一步实验 | 四题各约 0:45；按真实提问回答，不机械背稿 |

@@ -1,0 +1,355 @@
+{
+  "all_pass": true,
+  "checks": [
+    {
+      "name": "x_1",
+      "got": 0.5,
+      "expected": 0.5,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "(L U) for U = 1 is -8",
+      "got": -8.0,
+      "expected": -8.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "FTCS one step factor",
+      "got": 0.92,
+      "expected": 0.92,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "CN one step factor",
+      "got": 0.923076923076923,
+      "expected": 0.923076923076923,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "Rannacher first interval (N=1: theta = pi/2, 2 r s^2 = 4 dt)",
+      "got": 0.9245562130177514,
+      "expected": 0.9245562130177514,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "Rannacher second interval = CN",
+      "got": 0.8534365043240781,
+      "expected": 0.8534365043240781,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "M = 0 returns the initial state",
+      "got": 3.0,
+      "expected": 3.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "T [1,1] -> [-1,-1] (first entry)",
+      "got": -1.0,
+      "expected": -1.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "T [1,1] -> [-1,-1] (second entry)",
+      "got": -1.0,
+      "expected": -1.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "T [1,-1] -> [-3,3] (first entry)",
+      "got": -3.0,
+      "expected": -3.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "T [1,-1] -> [-3,3] (second entry)",
+      "got": 3.0,
+      "expected": 3.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "eigenvalue -27",
+      "got": -27.0,
+      "expected": -27.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "eigenvalue -9",
+      "got": -9.0,
+      "expected": -9.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "mu_1 from formula",
+      "got": 8.999999999999998,
+      "expected": 9.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "mu_2 from formula",
+      "got": 26.999999999999996,
+      "expected": 27.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "L v_1 = -mu_1 v_1 (residual)",
+      "got": 0.0,
+      "expected": 0.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "L v_2 = -mu_2 v_2 (residual)",
+      "got": 0.0,
+      "expected": 0.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "CN time-discrete evolution residual",
+      "got": 4.440892098500626e-15,
+      "expected": 0.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "FTCS(e_1) = (1-2r, r, 0, ...)",
+      "got": 0.0,
+      "expected": 0.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "FTCS(e_N) = (..., r, 1-2r)",
+      "got": 0.0,
+      "expected": 0.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "vector length is N (boundary values are not unknowns)",
+      "got": 6.0,
+      "expected": 6.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "row 1 of T 1 is -1: zero Dirichlet neighbour, not a wrapped one",
+      "got": -1.0,
+      "expected": -1.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "row N of T 1 is -1",
+      "got": -1.0,
+      "expected": -1.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "t_M = M dt equals T exactly (M=7)",
+      "got": 0.1,
+      "expected": 0.1,
+      "tolerance": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "t_M = M dt equals T exactly (M=10)",
+      "got": 0.1,
+      "expected": 0.1,
+      "tolerance": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "t_M = M dt equals T exactly (M=328)",
+      "got": 0.1,
+      "expected": 0.1,
+      "tolerance": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "Rannacher with M = 1 covers exactly one interval (dt = T)",
+      "got": 0.1,
+      "expected": 0.1,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "FTCS factor, mode 7, r=0.3",
+      "got": 0.7000000000000002,
+      "expected": 0.7000000000000001,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "FTCS factor, mode 7, r=0.49",
+      "got": 0.5100000000000003,
+      "expected": 0.5100000000000001,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "CN factor, mode 7, r=0.5",
+      "got": 0.6000000000000002,
+      "expected": 0.6,
+      "tolerance": 1e-11,
+      "pass": true
+    },
+    {
+      "name": "CN factor, mode 7, r=5.0",
+      "got": -0.42857142857142855,
+      "expected": -0.4285714285714285,
+      "tolerance": 1e-11,
+      "pass": true
+    },
+    {
+      "name": "CN factor, mode 7, r=50.0",
+      "got": -0.9230769230769235,
+      "expected": -0.923076923076923,
+      "tolerance": 1e-11,
+      "pass": true
+    },
+    {
+      "name": "Rannacher first interval = (1 + 2 r s^2)^-2",
+      "got": 0.08163265306122451,
+      "expected": 0.08163265306122451,
+      "tolerance": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "r_sharp(N=4) = 1/(2 cos^2(pi/(2(N+1))))",
+      "got": 0.5527864045000421,
+      "expected": 0.5527864045000421,
+      "tolerance": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "r_sharp(N=9) = 1/(2 cos^2(pi/(2(N+1))))",
+      "got": 0.5125428154684583,
+      "expected": 0.5125428154684583,
+      "tolerance": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "r_sharp(N=99) = 1/(2 cos^2(pi/(2(N+1))))",
+      "got": 0.5001233903514121,
+      "expected": 0.5001233903514121,
+      "tolerance": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "r_sharp - 1/2 ~ pi^2/(8 N^2) -> 0 (N = 10^6)",
+      "got": 1.233679824963474e-12,
+      "expected": 1.2337005501361698e-12,
+      "tolerance": 1e-16,
+      "pass": true
+    },
+    {
+      "name": "r = 0.51 is rejected by the guard",
+      "got": 1.0,
+      "expected": 1.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "r = 0.5001 is accepted on N = 99 (inside the sharp bound)",
+      "got": 0.0,
+      "expected": 0.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "r = 0.51 is accepted with the documented bypass",
+      "got": 0.0,
+      "expected": 0.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "P13 FTCS (r~0.49) u(0.5,0.1) within 1e-4 of the exact value",
+      "got": 0.37264914314199094,
+      "expected": 0.37270783885343794,
+      "tolerance": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "P13 CN (r=5) u(0.5,0.1) within 1e-4 of the exact value",
+      "got": 0.37273734698973193,
+      "expected": 0.37270783885343794,
+      "tolerance": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "exact u(0.5,0.1)",
+      "got": 0.37270783885343794,
+      "expected": 0.3727078389,
+      "tolerance": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "sine datum is exactly the first grid mode (|a_2|)",
+      "got": 2.9932653577979805e-17,
+      "expected": 0.0,
+      "tolerance": 1e-13,
+      "pass": true
+    },
+    {
+      "name": "oracle of the first mode = e^{-mu_1 T} v_1",
+      "got": 0.37273809336251945,
+      "expected": 0.37273809336251945,
+      "tolerance": 1e-14,
+      "pass": true
+    },
+    {
+      "name": "P1 spatial order (N=31->63) ~ 2",
+      "got": 2.000081108953124,
+      "expected": 2.0,
+      "tolerance": 0.05,
+      "pass": true
+    },
+    {
+      "name": "P2 FTCS temporal order ~ 1",
+      "got": 1.0010953428626865,
+      "expected": 1.0,
+      "tolerance": 0.02,
+      "pass": true
+    },
+    {
+      "name": "P2 CN temporal order ~ 2",
+      "got": 2.0019261139765376,
+      "expected": 2.0,
+      "tolerance": 0.02,
+      "pass": true
+    },
+    {
+      "name": "P2 CN+Rannacher temporal order ~ 2 (pulse datum, resolved range M >= 160)",
+      "got": 2.000009769673085,
+      "expected": 2.0,
+      "tolerance": 0.02,
+      "pass": true
+    },
+    {
+      "name": "P2 CN temporal order ~ 2 (pulse datum, resolved range M >= 160)",
+      "got": 1.9999951025848337,
+      "expected": 2.0,
+      "tolerance": 0.02,
+      "pass": true
+    }
+  ]
+}

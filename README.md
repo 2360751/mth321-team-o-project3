@@ -2,6 +2,8 @@
 
 **Members:** Zihan Xu (2360751) · Beixue Liang (2359957) · Yumo Li (2253567)
 
+**Public repository:** https://github.com/2360751/mth321-team-o-project3
+
 ## The problem
 
 $$
@@ -48,6 +50,10 @@ source commit, whether source/evidence inputs were dirty (generated figures,
 tables and PDFs are excluded), UTC time, Python/NumPy/SciPy versions, platform,
 processor and reproduction command. Wall-clock results are machine-dependent;
 deterministic modal, order, threshold and error results are the primary evidence.
+The delivered numerical evidence was generated from source commit `172a656`
+with `git_source_dirty=false`; the full hash is stored in the JSON. Subsequent
+artifact commits update prose, PDFs and the archive without changing the numerical
+algorithms. A fresh run records its own commit and wall-clock measurements.
 
 ## Build the PDF deliverables
 
@@ -91,7 +97,7 @@ same frame numbers and timing.
 | `tests/test_smoke.py` | measured hand-computable checks and `figures/smoke_results.json` |
 | `tests/test_consistency.py` | cross-file protocol, table and narrative regressions |
 | `figures/` | seven PNGs, strict `results.json`, actual smoke-test output |
-| `report/` | report source, generated tables and compiled 29-page PDF |
+| `report/` | report source, generated tables and compiled 30-page PDF |
 | `slides/` | 16:9 Beamer source and compiled PDF |
 | `docs/` | pre-computation record, AI log, role handover, problem sheet, three ICS drafts |
 | `video/` | three-speaker 10-minute presentation script |

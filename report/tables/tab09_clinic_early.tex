@@ -11,9 +11,11 @@ peak $|P^n|$, $n\geq1$ & 1.244e-01 & 1.257e-03 & ratio 0.010106 \\
 $L^2$ vs exact series, $T=0.5$ & 8.757e-05 & 8.758e-05 & -- \\
 $L^2$ vs oracle, $T=0.5$ & 2.380e-08 & 9.329e-09 & -- \\
 min $U$ first 20 steps & 0 & 0 & non-negative here \\
+max $U$ first 20 steps & 1.000000000000 & 1.000000000000 & $\max U^0=1.0$ \\
+max time-discrete residual & 3.45e-12 & 6.44e-12 & round-off \\
 max $\|U^{n+1}\|/\|U^n\|$, first 60 & 0.993888064989 & 0.993887824415 & $\leq1$ \\
 \bottomrule
 \end{tabular}
 
-\par\smallskip\begin{minipage}{\linewidth}\footnotesize Measured peak ratio $0.010106$ (reduction $98.95$); Rannacher $|P^n|$ first drops below $1.52e-07$ at step $46$ and stays below (verified through step $60$). The worksheet's $8.76\times10^{-5}$ and $2.4\times10^{-8}$ are reproduced.\end{minipage}
+\par\smallskip\begin{minipage}{\linewidth}\footnotesize Measured peak ratio $0.010106$ (reduction $98.95$); Rannacher $|P^n|$ first drops below $1.52e-07$ at step $46$ and stays below (verified through step $60$). The worksheet's $8.76\times10^{-5}$ and $2.4\times10^{-8}$ are reproduced. Upper-range overshoot above $\max U^0$ is $0.0e+00$ / $0.0e+00$ over the first 20 steps. Residual: CN $\|(U^{n+1}-U^n)/\Delta t-L(U^{n+1}+U^n)/2\|_\infty$; the Rannacher first interval is checked as two BE half steps, then CN. This is an implementation check, not an accuracy error.\end{minipage}
 \end{table}
